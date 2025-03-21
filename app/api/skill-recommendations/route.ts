@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     
     // Check if the request was successful
     if (!response.ok) {
-      throw new Error(`External API responded with status: ${response.status}`);
+      throw new Error(`Central Engine API responded with status: ${response.status}`);
     }
     
     // Parse and return the response

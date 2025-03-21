@@ -2,16 +2,17 @@
 
 import type React from "react"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Badge } from "@/components/badge"
 import { Input } from "@/components/input"
-import { X, Plus, Sparkles, Info } from "lucide-react"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover"
+import { X, Sparkles, Info } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/tooltip"
 import type { Job, Skill } from "./career-canvas"
 import skillsData from "@/data/skills.json"
+import { getSkillRecommendations } from "@/services/api"
 
+// Now modify the CompetencyCloud component
 interface CompetencyCloudProps {
   selectedJob: Job | null
   onSkillChange: (skills: Skill[]) => void
@@ -22,11 +23,9 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   const [suggestedSkills, setSuggestedSkills] = useState<Skill[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
-  const [activeSkill, setActiveSkill] = useState<Skill | null>(null)
-  const [relatedSkills, setRelatedSkills] = useState<Skill[]>([])
-  const [showRelatedPopover, setShowRelatedPopover] = useState(false)
   const [allSkills, setAllSkills] = useState<Skill[]>([])
-  const popoverTriggerRef = useRef<HTMLButtonElement>(null)
+  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
+  const [recommendedSkills, setRecommendedSkills] = useState<Skill[]>([])
 
   // Initialize all skills from the JSON data
   useEffect(() => {
@@ -38,6 +37,7 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
     if (!selectedJob) {
       setSuggestedSkills([])
       setSelectedSkills([])
+      setRecommendedSkills([])
       return
     }
 
@@ -63,48 +63,50 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
     onSkillChange(selectedSkills)
   }, [selectedSkills, onSkillChange])
 
+  // Function to update skill recommendations based on selected skills
+  const updateSkillRecommendations = async () => {
+    if (selectedSkills.length === 0) {
+      setRecommendedSkills([])
+      return
+    }
+
+    setIsLoadingRecommendations(true)
+    try {
+      // Get skill recommendations from API
+      const skillNames = selectedSkills.map((skill) => skill.de)
+      const recommendations = await getSkillRecommendations(skillNames)
+
+      // Map recommendation names to full skill objects
+      const mappedRecommendations = recommendations
+        .map((rec) => {
+          const skillObj = allSkills.find((s) => s.de === rec.name)
+          return skillObj || { en: "", de: rec.name, description: null }
+        })
+        // Filter out skills that are already selected
+        .filter((skill) => !selectedSkills.some((s) => s.de === skill.de))
+
+      setRecommendedSkills(mappedRecommendations)
+    } catch (error) {
+      console.error("Error updating skill recommendations:", error)
+    } finally {
+      setIsLoadingRecommendations(false)
+    }
+  }
+
+  // Update recommendations whenever selected skills change
+  useEffect(() => {
+    updateSkillRecommendations()
+  }, [selectedSkills])
+
   const handleAddSkill = (skill: Skill) => {
     if (!selectedSkills.some((s) => s.de === skill.de)) {
       const newSkills = [...selectedSkills, skill]
       setSelectedSkills(newSkills)
-
-      // Find related skills
-      findRelatedSkills(skill)
-      setActiveSkill(skill)
-      setShowRelatedPopover(true)
     }
   }
 
   const handleRemoveSkill = (skillName: string) => {
     setSelectedSkills(selectedSkills.filter((s) => s.de !== skillName))
-    if (activeSkill?.de === skillName) {
-      setShowRelatedPopover(false)
-      setActiveSkill(null)
-    }
-  }
-
-  const findRelatedSkills = (skill: Skill) => {
-    // For this demo, we'll use a simple algorithm to find related skills
-    // In a real app, this would come from your API
-
-    // Get random skills that aren't already selected
-    const availableSkills = allSkills.filter(
-      (s) => !selectedSkills.some((selected) => selected.de === s.de) && s.de !== skill.de,
-    )
-
-    // Take 3-5 random skills as "related"
-    const count = Math.floor(Math.random() * 3) + 3
-    const randomSkills = availableSkills.sort(() => 0.5 - Math.random()).slice(0, count)
-
-    setTimeout(() => {
-      setRelatedSkills(randomSkills)
-    }, 300)
-  }
-
-  const handleShowRelated = (skill: Skill) => {
-    setActiveSkill(skill)
-    findRelatedSkills(skill)
-    setShowRelatedPopover(true)
   }
 
   // Filter skills based on search term
@@ -137,93 +139,40 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
           </div>
 
           <div className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-700 p-4 min-h-[200px]">
-            <div className="flex flex-wrap gap-2 mb-4">
-              <AnimatePresence>
-                {selectedSkills.map((skill) => (
-                  <motion.div
-                    key={skill.de}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge
-                            variant="secondary"
-                            className="pl-3 pr-1 py-1.5 text-base flex items-center gap-1 group bg-indigo-100 hover:bg-indigo-200 text-indigo-700 dark:bg-indigo-900/50 dark:hover:bg-indigo-800/60 dark:text-indigo-300 border-0"
-                          >
-                            <span>{skill.de}</span>
-                            {skill.description && (
-                              <Info className="h-3 w-3 text-indigo-500 dark:text-indigo-400 opacity-70" />
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveSkill(skill.de)}
-                              className="h-5 w-5 rounded-full inline-flex items-center justify-center hover:bg-indigo-200 dark:hover:bg-indigo-800 transition-colors"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleShowRelated(skill)}
-                              ref={skill.de === activeSkill?.de ? popoverTriggerRef : null}
-                              className="h-5 w-5 rounded-full inline-flex items-center justify-center hover:bg-indigo-200 dark:hover:bg-indigo-800 transition-colors ml-1"
-                            >
-                              <Plus className="h-3 w-3" />
-                            </button>
-                          </Badge>
-                        </TooltipTrigger>
-                        {skill.description && (
-                          <TooltipContent side="top" className="max-w-xs">
-                            <p>{skill.description}</p>
-                          </TooltipContent>
-                        )}
-                      </Tooltip>
-                    </TooltipProvider>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-
-            {selectedSkills.length === 0 && !isLoading && (
-              <div className="text-center py-8 text-slate-500 dark:text-slate-400">
-                <Sparkles className="h-8 w-8 mx-auto mb-2 text-indigo-500 dark:text-indigo-400" />
-                <p>Wählen Sie Fähigkeiten aus den Vorschlägen unten</p>
-              </div>
-            )}
-
-            {isLoading ? (
-              <div className="flex justify-center items-center h-20">
-                <div className="inline-block animate-spin rounded-full h-6 w-6 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500"></div>
-                <span className="ml-2 text-slate-600 dark:text-slate-400">Lade Fähigkeiten...</span>
-              </div>
-            ) : (
-              <div className="mt-4">
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2">
-                  {searchTerm ? "Passende Fähigkeiten:" : "Empfohlene Fähigkeiten für Ihren Beruf:"}
+            {/* Selected Skills Section - with distinct styling */}
+            {selectedSkills.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">
+                  Ihre ausgewählten Fähigkeiten:
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   <AnimatePresence>
-                    {filteredSkills.map((skill, index) => (
+                    {selectedSkills.map((skill) => (
                       <motion.div
                         key={skill.de}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={{ duration: 0.2, delay: index * 0.03 }}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.2 }}
                       >
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Badge
-                                variant="outline"
-                                className="py-1.5 px-3 text-base cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors flex items-center gap-1"
-                                onClick={() => handleAddSkill(skill)}
+                                variant="secondary"
+                                className="pl-3 pr-1 py-1.5 text-base flex items-center gap-1 group bg-blue-100 hover:bg-blue-200 text-blue-700 dark:bg-blue-900/50 dark:hover:bg-blue-800/60 dark:text-blue-300 border-0"
                               >
-                                {skill.de}
-                                {skill.description && <Info className="h-3 w-3 text-slate-400 dark:text-slate-500" />}
+                                <span>{skill.de}</span>
+                                {skill.description && (
+                                  <Info className="h-3 w-3 text-blue-500 dark:text-blue-400 opacity-70" />
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveSkill(skill.de)}
+                                  className="h-5 w-5 rounded-full inline-flex items-center justify-center hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
                               </Badge>
                             </TooltipTrigger>
                             {skill.description && (
@@ -236,84 +185,106 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                       </motion.div>
                     ))}
                   </AnimatePresence>
-
-                  {filteredSkills.length === 0 && searchTerm && (
-                    <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
-                      Keine passenden Fähigkeiten gefunden
-                    </p>
-                  )}
                 </div>
               </div>
             )}
-          </div>
 
-          {/* Related Skills Popover */}
-          {activeSkill && (
-            <Popover open={showRelatedPopover} onOpenChange={setShowRelatedPopover}>
-              <PopoverTrigger asChild>
-                <button ref={popoverTriggerRef} className="hidden">
-                  Trigger
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-[300px] p-0 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg"
-                side="right"
-                align="start"
-                sideOffset={5}
-              >
-                <div className="p-3 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 rounded-t-lg">
-                  <h4 className="text-sm font-medium flex items-center">
-                    <Sparkles className="h-4 w-4 mr-2 text-indigo-500 dark:text-indigo-400" />
-                    Verwandte Fähigkeiten zu <span className="font-bold ml-1">{activeSkill.de}</span>
-                  </h4>
-                </div>
-                <div className="p-3">
-                  <div className="flex flex-wrap gap-2">
-                    <AnimatePresence>
-                      {relatedSkills.map((skill, index) => (
-                        <motion.div
-                          key={skill.de}
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.9 }}
-                          transition={{ duration: 0.2, delay: index * 0.05 }}
-                        >
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Badge
-                                  variant="outline"
-                                  className="py-1 px-2 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors flex items-center"
-                                  onClick={() => handleAddSkill(skill)}
-                                >
-                                  <Plus className="h-3 w-3 mr-1" />
-                                  {skill.de}
-                                  {skill.description && (
-                                    <Info className="h-3 w-3 ml-1 text-slate-400 dark:text-slate-500" />
-                                  )}
-                                </Badge>
-                              </TooltipTrigger>
-                              {skill.description && (
-                                <TooltipContent side="top" className="max-w-xs">
-                                  <p>{skill.description}</p>
-                                </TooltipContent>
-                              )}
-                            </Tooltip>
-                          </TooltipProvider>
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
+            {selectedSkills.length === 0 && !isLoading && (
+              <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+                <Sparkles className="h-8 w-8 mx-auto mb-2 text-indigo-500 dark:text-indigo-400" />
+                <p>Wählen Sie Fähigkeiten aus den Vorschlägen unten</p>
+              </div>
+            )}
 
-                    {relatedSkills.length === 0 && (
-                      <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
-                        Keine verwandten Fähigkeiten gefunden
-                      </p>
-                    )}
+            {/* Unified Suggestions Section */}
+            {!isLoading ? (
+              <div>
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
+                  {searchTerm ? (
+                    "Passende Fähigkeiten:"
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4 mr-1 text-indigo-500 dark:text-indigo-400" />
+                      Empfohlene Fähigkeiten:
+                    </>
+                  )}
+                </h3>
+
+                {/* Loading indicator for recommendations */}
+                {selectedSkills.length > 0 && isLoadingRecommendations && (
+                  <div className="flex items-center h-8 text-sm text-slate-500 dark:text-slate-400 mb-3">
+                    <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500 mr-2"></div>
+                    Aktualisiere Empfehlungen...
                   </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  <AnimatePresence>
+                    {/* Show search results if searching */}
+                    {searchTerm ? (
+                      filteredSkills.length > 0 ? (
+                        filteredSkills.map((skill, index) => (
+                          <motion.div
+                            key={skill.de}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 10 }}
+                            transition={{ duration: 0.2, delay: index * 0.03 }}
+                          >
+                            <SkillBadge skill={skill} onAdd={handleAddSkill} />
+                          </motion.div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
+                          Keine passenden Fähigkeiten gefunden
+                        </p>
+                      )
+                    ) : (
+                      // Show combined suggestions when not searching
+                      <>
+                        {/* Job-specific skills first */}
+                        {filteredSkills.map((skill, index) => (
+                          <motion.div
+                            key={skill.de}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 10 }}
+                            transition={{ duration: 0.2, delay: index * 0.03 }}
+                          >
+                            <SkillBadge skill={skill} onAdd={handleAddSkill} variant="job" />
+                          </motion.div>
+                        ))}
+
+                        {/* Then API-recommended skills */}
+                        {recommendedSkills.map((skill, index) => (
+                          <motion.div
+                            key={skill.de}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 10 }}
+                            transition={{ duration: 0.2, delay: index * 0.03 + 0.2 }}
+                          >
+                            <SkillBadge skill={skill} onAdd={handleAddSkill} variant="recommended" />
+                          </motion.div>
+                        ))}
+
+                        {filteredSkills.length === 0 && recommendedSkills.length === 0 && (
+                          <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
+                            Keine Fähigkeitsvorschläge verfügbar
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </AnimatePresence>
                 </div>
-              </PopoverContent>
-            </Popover>
-          )}
+              </div>
+            ) : (
+              <div className="flex justify-center items-center h-20">
+                <div className="inline-block animate-spin rounded-full h-6 w-6 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500"></div>
+                <span className="ml-2 text-slate-600 dark:text-slate-400">Lade Fähigkeiten...</span>
+              </div>
+            )}
+          </div>
         </>
       ) : (
         <div className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-700 p-6 text-center">
@@ -342,6 +313,48 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
         </div>
       )}
     </div>
+  )
+}
+
+// Reusable skill badge component with different variants
+function SkillBadge({
+  skill,
+  onAdd,
+  variant = "default",
+}: {
+  skill: Skill
+  onAdd: (skill: Skill) => void
+  variant?: "default" | "job" | "recommended"
+}) {
+  // Different styling based on variant
+  const getBadgeClasses = () => {
+    switch (variant) {
+      case "job":
+        return "py-1.5 px-3 text-base cursor-pointer border-indigo-200 dark:border-indigo-800/50 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-900/20 dark:hover:bg-indigo-900/30 dark:text-indigo-300 transition-colors flex items-center gap-1"
+      case "recommended":
+        return "py-1.5 px-3 text-base cursor-pointer border-green-200 dark:border-green-800/50 bg-green-50 hover:bg-green-100 text-green-700 dark:bg-green-900/20 dark:hover:bg-green-900/30 dark:text-green-300 transition-colors flex items-center gap-1"
+      default:
+        return "py-1.5 px-3 text-base cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1"
+    }
+  }
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge variant="outline" className={getBadgeClasses()} onClick={() => onAdd(skill)}>
+            {variant === "recommended" && <Sparkles className="h-3 w-3 mr-1 text-green-500 dark:text-green-400" />}
+            {skill.de}
+            {skill.description && <Info className="h-3 w-3 ml-1 text-slate-400 dark:text-slate-500" />}
+          </Badge>
+        </TooltipTrigger>
+        {skill.description && (
+          <TooltipContent side="top" className="max-w-xs">
+            <p>{skill.description}</p>
+          </TooltipContent>
+        )}
+      </Tooltip>
+    </TooltipProvider>
   )
 }
 

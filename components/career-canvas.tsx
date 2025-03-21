@@ -7,6 +7,7 @@ import { CompetencyCloud } from "@/components/competency-cloud"
 import { JobMatchResults } from "@/components/job-match-results"
 import { Button } from "@/components/button"
 import { ArrowRight } from "lucide-react"
+import { getJobRecommendations } from "@/services/api"
 
 export interface Job {
   en: string
@@ -20,16 +21,54 @@ export interface Skill {
   description: string | null
 }
 
+export interface JobRecommendation {
+  name: string
+  score: number
+}
+
+export interface JobPosting {
+  uuid: string
+  link: string
+  company: string
+  companyCleaned: string
+  text: {
+    title: string
+    titleCleaned: string
+    fulltext: string
+    tasks: string[]
+    requirements: string[]
+    benefits: string[]
+  }
+  period: {
+    dateFrom: string
+    dateTo: string | null
+  }
+  addresses: Array<{
+    place: string
+    country: string
+    zipCode: string
+    coordinates: {
+      lat: number
+      lon: number
+    }
+  }>
+  score: number
+}
+
 export function CareerCanvas() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null)
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([])
   const [showResults, setShowResults] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
+  const [jobRecommendations, setJobRecommendations] = useState<JobRecommendation[]>([])
+  const [selectedJobPosting, setSelectedJobPosting] = useState<string | null>(null)
 
   const handleJobSelect = (job: Job | null) => {
     setSelectedJob(job)
     // Reset results view when job changes
     setShowResults(false)
+    setJobRecommendations([])
+    setSelectedJobPosting(null)
 
     // Reset skills when job changes
     setSelectedSkills([])
@@ -39,15 +78,29 @@ export function CareerCanvas() {
     setSelectedSkills(skills)
   }
 
-  const handleSearch = () => {
+  const handleSearch = async () => {
     if (!selectedJob || selectedSkills.length === 0) return
 
     setIsSearching(true)
-    // Simulate API call
-    setTimeout(() => {
-      setIsSearching(false)
+
+    try {
+      // Get job recommendations from API
+      const recommendations = await getJobRecommendations(
+        selectedJob.de,
+        selectedSkills.map((skill) => skill.de),
+      )
+
+      setJobRecommendations(recommendations)
       setShowResults(true)
-    }, 1500)
+    } catch (error) {
+      console.error("Error getting job recommendations:", error)
+    } finally {
+      setIsSearching(false)
+    }
+  }
+
+  const handleJobPostingSelect = (jobName: string) => {
+    setSelectedJobPosting(jobName)
   }
 
   return (
@@ -133,7 +186,13 @@ export function CareerCanvas() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.5 }}
           >
-            <JobMatchResults job={selectedJob} skills={selectedSkills} />
+            <JobMatchResults
+              currentJob={selectedJob}
+              skills={selectedSkills}
+              recommendations={jobRecommendations}
+              onJobSelect={handleJobPostingSelect}
+              selectedJobPosting={selectedJobPosting}
+            />
           </motion.div>
         )}
       </AnimatePresence>
