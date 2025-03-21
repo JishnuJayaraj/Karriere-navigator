@@ -1,8 +1,7 @@
 "use client"
 
 import type React from "react"
-
-import { useState, useEffect } from "react"
+import { useRef, useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Badge } from "@/components/badge"
 import { Input } from "@/components/input"
@@ -26,6 +25,8 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   const [allSkills, setAllSkills] = useState<Skill[]>([])
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
   const [recommendedSkills, setRecommendedSkills] = useState<Skill[]>([])
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   // Initialize all skills from the JSON data
   useEffect(() => {
@@ -112,7 +113,7 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   // Filter skills based on search term
   const getFilteredSkills = () => {
     if (!searchTerm.trim()) {
-      return suggestedSkills.filter((skill) => !selectedSkills.some((s) => s.de === skill.de))
+      return []
     }
 
     return allSkills.filter(
@@ -123,19 +124,103 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
 
   const filteredSkills = getFilteredSkills()
 
+  // Get job-specific skills that haven't been selected yet
+  const getJobSpecificSkills = () => {
+    return suggestedSkills.filter((skill) => !selectedSkills.some((s) => s.de === skill.de))
+  }
+
+  const jobSpecificSkills = getJobSpecificSkills()
+
+  const handleInputFocus = () => {
+    if (searchTerm.trim().length >= 2) {
+      setShowSuggestions(true)
+    }
+  }
+
+  const handleSelectSkill = (skill: Skill) => {
+    handleAddSkill(skill)
+    setSearchTerm("")
+    setShowSuggestions(false)
+    inputRef.current?.focus()
+  }
+
   return (
     <div className="space-y-4">
       {selectedJob ? (
         <>
           <div className="relative">
             <Input
+              ref={inputRef}
               type="text"
               placeholder="Nach Fähigkeiten suchen..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
+                if (e.target.value.trim().length >= 2) {
+                  setShowSuggestions(true)
+                } else {
+                  setShowSuggestions(false)
+                }
+              }}
+              onFocus={handleInputFocus}
+              onBlur={() => {
+                // Delay hiding suggestions to allow for clicks on the suggestions
+                setTimeout(() => setShowSuggestions(false), 200)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && searchTerm.trim() && filteredSkills.length > 0) {
+                  handleSelectSkill(filteredSkills[0])
+                  e.preventDefault()
+                }
+              }}
               className="pl-10 py-6 h-auto text-lg bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+
+            <AnimatePresence>
+              {showSuggestions && searchTerm.trim().length >= 2 && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute z-10 mt-1 w-full bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden"
+                >
+                  {filteredSkills.length > 0 ? (
+                    <ul className="max-h-60 overflow-auto py-1">
+                      {filteredSkills.slice(0, 10).map((skill, index) => (
+                        <motion.li
+                          key={skill.de}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.2, delay: index * 0.03 }}
+                          onClick={() => handleSelectSkill(skill)}
+                          className="px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-between"
+                        >
+                          <span>{skill.de}</span>
+                          {skill.description && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger>
+                                  <Info className="h-4 w-4 text-slate-400" />
+                                </TooltipTrigger>
+                                <TooltipContent side="left" className="max-w-xs">
+                                  <p>{skill.description}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="p-4 text-center text-slate-500 dark:text-slate-400">
+                      Keine passenden Fähigkeiten gefunden
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <div className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-700 p-4 min-h-[200px]">
@@ -199,84 +284,93 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
             {/* Unified Suggestions Section */}
             {!isLoading ? (
               <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
-                  {searchTerm ? (
-                    "Passende Fähigkeiten:"
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4 mr-1 text-indigo-500 dark:text-indigo-400" />
-                      Empfohlene Fähigkeiten:
-                    </>
-                  )}
-                </h3>
-
-                {/* Loading indicator for recommendations */}
-                {selectedSkills.length > 0 && isLoadingRecommendations && (
-                  <div className="flex items-center h-8 text-sm text-slate-500 dark:text-slate-400 mb-3">
-                    <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500 mr-2"></div>
-                    Aktualisiere Empfehlungen...
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-2">
-                  <AnimatePresence>
-                    {/* Show search results if searching */}
+                {/* Recommended Skills Section - with improved layout */}
+                <div className="mb-4">
+                  <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
                     {searchTerm ? (
-                      filteredSkills.length > 0 ? (
-                        filteredSkills.map((skill, index) => (
-                          <motion.div
-                            key={skill.de}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 10 }}
-                            transition={{ duration: 0.2, delay: index * 0.03 }}
-                          >
-                            <SkillBadge skill={skill} onAdd={handleAddSkill} />
-                          </motion.div>
-                        ))
-                      ) : (
-                        <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
-                          Keine passenden Fähigkeiten gefunden
-                        </p>
-                      )
+                      "Passende Fähigkeiten:"
                     ) : (
-                      // Show combined suggestions when not searching
                       <>
-                        {/* Job-specific skills first */}
-                        {filteredSkills.map((skill, index) => (
-                          <motion.div
-                            key={skill.de}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: 10 }}
-                            transition={{ duration: 0.2, delay: index * 0.03 }}
-                          >
-                            <SkillBadge skill={skill} onAdd={handleAddSkill} variant="job" />
-                          </motion.div>
-                        ))}
+                        <Sparkles className="h-4 w-4 mr-1 text-indigo-500 dark:text-indigo-400" />
+                        Empfohlene Fähigkeiten:
+                      </>
+                    )}
+                  </h3>
 
-                        {/* Then API-recommended skills */}
+                  {/* Loading indicator for recommendations */}
+                  {selectedSkills.length > 0 && isLoadingRecommendations && (
+                    <div className="flex items-center h-8 text-sm text-slate-500 dark:text-slate-400 mb-3">
+                      <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500 mr-2"></div>
+                      Aktualisiere Empfehlungen...
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-2">
+                    <AnimatePresence>
+                      {/* Show search results if searching */}
+                      {searchTerm ? (
+                        filteredSkills.length > 0 ? (
+                          filteredSkills.slice(0, 10).map((skill, index) => (
+                            <motion.div
+                              key={skill.de}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 10 }}
+                              transition={{ duration: 0.2, delay: index * 0.03 }}
+                            >
+                              <SkillBadge skill={skill} onAdd={handleAddSkill} />
+                            </motion.div>
+                          ))
+                        ) : (
+                          <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
+                            Keine passenden Fähigkeiten gefunden
+                          </p>
+                        )
+                      ) : (
+                        // Show combined suggestions when not searching
+                        <>
+                          {/* Job-specific skills first */}
+                          {jobSpecificSkills.map((skill, index) => (
+                            <motion.div
+                              key={`job-${skill.de}`}
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: 10 }}
+                              transition={{ duration: 0.2, delay: index * 0.03 }}
+                            >
+                              <SkillBadge skill={skill} onAdd={handleAddSkill} variant="job" />
+                            </motion.div>
+                          ))}
+                        </>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Recommended Skills Section - only show when not searching */}
+                {!searchTerm && recommendedSkills.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
+                      <Sparkles className="h-4 w-4 mr-1 text-green-500 dark:text-green-400" />
+                      Basierend auf Ihren Fähigkeiten empfohlen:
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      <AnimatePresence>
                         {recommendedSkills.map((skill, index) => (
                           <motion.div
-                            key={skill.de}
+                            key={`rec-${skill.de}`}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 10 }}
-                            transition={{ duration: 0.2, delay: index * 0.03 + 0.2 }}
+                            transition={{ duration: 0.2, delay: index * 0.03 }}
                           >
                             <SkillBadge skill={skill} onAdd={handleAddSkill} variant="recommended" />
                           </motion.div>
                         ))}
-
-                        {filteredSkills.length === 0 && recommendedSkills.length === 0 && (
-                          <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
-                            Keine Fähigkeitsvorschläge verfügbar
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </AnimatePresence>
-                </div>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex justify-center items-center h-20">
@@ -374,8 +468,8 @@ function Search(props: React.SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
     >
       <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+      <path d="M12 17h.01" />
     </svg>
   )
 }
-

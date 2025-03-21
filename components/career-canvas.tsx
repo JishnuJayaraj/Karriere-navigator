@@ -122,26 +122,26 @@ export function CareerCanvas() {
         transition={{ duration: 0.5, delay: 0.2 }}
         className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg rounded-2xl shadow-xl p-6 md:p-8 mb-8"
       >
-        <div className="grid md:grid-cols-2 gap-8">
-          <div>
-            <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
-              <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
-                1
-              </span>
-              Was machen Sie derzeit?
-            </h2>
-            <JobSearch onJobSelect={handleJobSelect} />
-          </div>
+        {/* Row 1: Job Selection */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
+            <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
+              1
+            </span>
+            Was machen Sie derzeit?
+          </h2>
+          <JobSearch onJobSelect={handleJobSelect} />
+        </div>
 
-          <div>
-            <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
-              <span className="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
-                2
-              </span>
-              Ihre Fähigkeiten & Kompetenzen
-            </h2>
-            <CompetencyCloud selectedJob={selectedJob} onSkillChange={handleSkillChange} />
-          </div>
+        {/* Row 2: Skills Selection */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
+            <span className="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
+              2
+            </span>
+            Ihre Fähigkeiten & Kompetenzen
+          </h2>
+          <CompetencyCloud selectedJob={selectedJob} onSkillChange={handleSkillChange} />
         </div>
 
         <div className="mt-8 text-center">
@@ -199,4 +199,3 @@ export function CareerCanvas() {
     </div>
   )
 }
-
