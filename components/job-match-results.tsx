@@ -115,15 +115,12 @@ export function JobMatchResults({
 
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
                 <Card key={i} className="border border-slate-200 dark:border-slate-700">
-                  <CardHeader className="pb-2 space-y-2">
+                  <CardHeader className="pb-4 space-y-2">
                     <div className="h-6 bg-slate-200 dark:bg-slate-700 rounded w-3/4 animate-pulse"></div>
                     <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/2 animate-pulse"></div>
                   </CardHeader>
-                  <CardContent className="pb-2">
-                    <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-full animate-pulse"></div>
-                  </CardContent>
                   <CardFooter>
                     <div className="h-9 bg-slate-200 dark:bg-slate-700 rounded w-full animate-pulse"></div>
                   </CardFooter>
@@ -132,7 +129,7 @@ export function JobMatchResults({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {uniqueJobs.map((job, index) => (
+              {uniqueJobs.slice(0, 9).map((job, index) => (
                 <motion.div
                   key={`${job.name}-${index}`}
                   initial={{ opacity: 0, y: 20 }}
@@ -140,22 +137,7 @@ export function JobMatchResults({
                   transition={{ duration: 0.3, delay: index * 0.1 }}
                 >
                   <Card className="border border-slate-200 dark:border-slate-700 overflow-hidden group hover:shadow-md transition-all duration-200">
-                    <div className="absolute top-0 right-0 p-2">
-                      <Badge
-                        variant="outline"
-                        className={`font-semibold ${
-                          job.score > 0.95
-                            ? "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800"
-                            : job.score > 0.9
-                              ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800"
-                              : "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800"
-                        }`}
-                      >
-                        {Math.round(job.score * 100)}% Match
-                      </Badge>
-                    </div>
-
-                    <CardHeader>
+                    <CardHeader className="pb-4">
                       <CardTitle className="text-xl text-slate-800 dark:text-slate-100">{job.name}</CardTitle>
                       {job.name === currentJob?.de && (
                         <CardDescription className="text-green-600 dark:text-green-400 font-medium">
@@ -164,19 +146,13 @@ export function JobMatchResults({
                       )}
                     </CardHeader>
 
-                    <CardContent className="pb-2">
-                      <p className="text-sm text-slate-600 dark:text-slate-400">
-                        Klicken Sie auf "Stellenangebote anzeigen", um aktuelle Jobangebote zu sehen.
-                      </p>
-                    </CardContent>
-
-                    <CardFooter className="pt-2">
+                    <CardFooter>
                       <Button
                         onClick={() => onJobSelect(job.name)}
-                        className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 group-hover:shadow-sm"
+                        className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 group-hover:shadow-sm flex items-center justify-center gap-2"
                       >
                         Stellenangebote anzeigen
-                        <ArrowUpRight className="h-4 w-4 ml-1" />
+                        <ArrowUpRight className="h-4 w-4" />
                       </Button>
                     </CardFooter>
                   </Card>

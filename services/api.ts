@@ -17,7 +17,7 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
             weight: 2,
           })),
           target: ["jobs"],
-          limit: 5,
+          limit: 8,
         },
       ]
   
@@ -107,7 +107,7 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
             weight: 2
           })),
           target: ["skills"],
-          limit: 7
+          limit: 12
         }
       ];
   
