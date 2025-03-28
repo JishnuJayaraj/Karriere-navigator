@@ -5,10 +5,13 @@ import { motion } from "framer-motion"
 import { Badge } from "@/components/badge"
 import { Button } from "@/components/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/card"
-import { Star, ArrowUpRight, ArrowLeft } from "lucide-react"
+import { Star, ArrowUpRight, ArrowLeft, CheckCircle, Plus, AlertCircle, Building2, Filter } from "lucide-react"
 import type { Job, Skill, JobRecommendation, JobPosting } from "./career-canvas"
 import { searchJobPostings } from "@/services/api"
 import { JobDetail } from "./job-detail"
+import Image from "next/image"
+import jobsData from "@/data/jobs.json"
+import { JobFilters } from "./job-filters"
 
 interface JobMatchResultsProps {
   currentJob: Job | null
@@ -29,6 +32,14 @@ export function JobMatchResults({
   const [jobPostings, setJobPostings] = useState<JobPosting[]>([])
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null)
   const [isLoadingDetail, setIsLoadingDetail] = useState(false)
+  const [showFilters, setShowFilters] = useState(false)
+  const [filters, setFilters] = useState({
+    employmentTypes: [] as string[],
+    contractTypes: [] as string[],
+    location: "",
+    dateFrom: "",
+    dateTo: "",
+  })
 
   // Combine current job with recommendations and filter out duplicates
   const allJobs = currentJob
@@ -63,7 +74,54 @@ export function JobMatchResults({
     const fetchJobPostings = async () => {
       setIsLoadingDetail(true)
       try {
-        const result = await searchJobPostings(selectedJobPosting)
+        // Build filter array based on selected filters
+        const filterArray = []
+
+        // Add employment type filter if any selected
+        if (filters.employmentTypes.length > 0) {
+          filterArray.push({
+            field: "classifications.employmentTypes",
+            in: [...filters.employmentTypes],
+            type: "text",
+          })
+        }
+
+        // Add contract type filter if any selected
+        if (filters.contractTypes.length > 0) {
+          filterArray.push({
+            field: "classifications.contractTypes",
+            in: [...filters.contractTypes],
+            type: "text",
+          })
+        }
+
+        // Add location filter if specified
+        if (filters.location) {
+          filterArray.push({
+            field: "addresses.place",
+            is: filters.location,
+            type: "text",
+          })
+        }
+
+        // Add date filter if specified
+        if (filters.dateFrom || filters.dateTo) {
+          const dateFilter: any = {
+            field: "period.dateFrom",
+            type: "date",
+          }
+
+          if (filters.dateFrom) {
+            dateFilter.from = filters.dateFrom
+          }
+
+          if (filters.dateTo) {
+            dateFilter.to = filters.dateTo
+          }
+
+          filterArray.push(dateFilter)
+        }
+        const result = await searchJobPostings(selectedJobPosting, 1, 20, filterArray)
 
         if (result && result.jobs && Array.isArray(result.jobs)) {
           setJobPostings(result.jobs)
@@ -89,73 +147,74 @@ export function JobMatchResults({
     }
 
     fetchJobPostings()
-  }, [selectedJobPosting])
+  }, [selectedJobPosting, JSON.stringify(filters)])
 
   const handleBackToList = () => {
     onJobSelect("")
   }
 
+  const handleFilterChange = (newFilters) => {
+    setFilters(newFilters)
+  }
+
+  const toggleFilters = () => {
+    setShowFilters(!showFilters)
+  }
+
   return (
-    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg rounded-2xl shadow-xl p-6 md:p-8">
+    <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-6 md:p-8 border border-white/10">
       {!selectedJobPosting ? (
         // Job recommendations list view
         <>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 flex items-center">
-                <Star className="h-6 w-6 text-yellow-500 mr-2 fill-yellow-500" />
+              <h2 className="text-2xl font-bold text-white flex items-center">
+                <Star className="h-6 w-6 text-brand-400 mr-2 fill-brand-400/30" />
                 Ihre Karrieremöglichkeiten
               </h2>
-              <p className="text-slate-600 dark:text-slate-300 mt-1">
-                Basierend auf Ihrem Profil als <span className="font-medium">{currentJob?.de}</span> mit {skills.length}{" "}
-                Fähigkeiten
+              <p className="text-white/70 mt-1">
+                Basierend auf Ihrem Profil als <span className="font-medium text-white">{currentJob?.de}</span> mit{" "}
+                {skills.length} Fähigkeiten
               </p>
+            </div>
+            <div className="flex items-center bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+              <Image src="/images/brand-icon.png" alt="Powered by Greple" width={20} height={20} className="mr-2" />
+              <span className="text-sm text-white/70">Powered by Greple AI</span>
             </div>
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-                <Card key={i} className="border border-slate-200 dark:border-slate-700">
-                  <CardHeader className="pb-4 space-y-2">
-                    <div className="h-6 bg-slate-200 dark:bg-slate-700 rounded w-3/4 animate-pulse"></div>
-                    <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/2 animate-pulse"></div>
-                  </CardHeader>
-                  <CardFooter>
-                    <div className="h-9 bg-slate-200 dark:bg-slate-700 rounded w-full animate-pulse"></div>
-                  </CardFooter>
+            <div className="space-y-6">
+              {[1, 2, 3].map((i) => (
+                <Card key={i} className="border border-white/10 bg-white/5">
+                  <div className="flex flex-col md:flex-row">
+                    <div className="md:w-1/3 p-6">
+                      <div className="h-6 bg-white/10 rounded w-3/4 animate-pulse mb-2"></div>
+                      <div className="h-4 bg-white/10 rounded w-1/2 animate-pulse"></div>
+                    </div>
+                    <div className="md:w-2/3 p-6 border-t md:border-t-0 md:border-l border-white/10">
+                      <div className="h-4 bg-white/10 rounded w-full animate-pulse mb-4"></div>
+                      <div className="h-4 bg-white/10 rounded w-full animate-pulse"></div>
+                    </div>
+                  </div>
                 </Card>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {uniqueJobs.slice(0, 9).map((job, index) => (
+            <div className="space-y-6">
+              {allJobs.map((job, index) => (
                 <motion.div
-                  key={`${job.name}-${index}`}
+                  key={job.name}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: index * 0.1 }}
                 >
-                  <Card className="border border-slate-200 dark:border-slate-700 overflow-hidden group hover:shadow-md transition-all duration-200">
-                    <CardHeader className="pb-4">
-                      <CardTitle className="text-xl text-slate-800 dark:text-slate-100">{job.name}</CardTitle>
-                      {job.name === currentJob?.de && (
-                        <CardDescription className="text-green-600 dark:text-green-400 font-medium">
-                          Ihr aktueller Beruf
-                        </CardDescription>
-                      )}
-                    </CardHeader>
-
-                    <CardFooter>
-                      <Button
-                        onClick={() => onJobSelect(job.name)}
-                        className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 group-hover:shadow-sm flex items-center justify-center gap-2"
-                      >
-                        Stellenangebote anzeigen
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Button>
-                    </CardFooter>
-                  </Card>
+                  <ExpandedJobCard
+                    job={job}
+                    currentJob={currentJob}
+                    userSkills={skills}
+                    onSelectJob={() => onJobSelect(job.name)}
+                  />
                 </motion.div>
               ))}
             </div>
@@ -164,33 +223,55 @@ export function JobMatchResults({
       ) : (
         // Job detail view
         <div>
-          <Button variant="outline" onClick={handleBackToList} className="mb-6 flex items-center gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Zurück zur Übersicht
-          </Button>
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+            <Button
+              variant="outline"
+              onClick={handleBackToList}
+              className="flex items-center gap-2 bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Zurück zur Übersicht
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={toggleFilters}
+              className="flex items-center gap-2 bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white"
+            >
+              <Filter className="h-4 w-4" />
+              Filter {showFilters ? "ausblenden" : "anzeigen"}
+            </Button>
+          </div>
 
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2">
-              Stellenangebote für: {selectedJobPosting}
-            </h2>
-            <p className="text-slate-600 dark:text-slate-300">{jobPostings.length} Stellenangebote gefunden</p>
+            <h2 className="text-2xl font-bold text-white mb-2">Stellenangebote für: {selectedJobPosting}</h2>
+            <p className="text-white/70">{jobPostings.length} Stellenangebote gefunden</p>
           </div>
+
+          {showFilters && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mb-6"
+            >
+              <JobFilters onFilterChange={handleFilterChange} currentFilters={filters} />
+            </motion.div>
+          )}
 
           {isLoadingDetail ? (
             <div className="flex justify-center items-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500"></div>
-              <span className="ml-3 text-lg text-slate-600 dark:text-slate-400">Lade Stellenangebote...</span>
+              <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-brand-300/30 border-t-brand-400"></div>
+              <span className="ml-3 text-lg text-white/70">Lade Stellenangebote...</span>
             </div>
           ) : jobPostings.length > 0 ? (
             <div className="space-y-6">
               <JobDetail jobPosting={selectedJob} allPostings={jobPostings} onSelectPosting={setSelectedJob} />
             </div>
           ) : (
-            <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
-              <p className="text-lg text-slate-600 dark:text-slate-400">
-                Keine Stellenangebote für "{selectedJobPosting}" gefunden.
-              </p>
-              <p className="mt-2 text-slate-500 dark:text-slate-500">
+            <div className="text-center py-12 bg-white/5 rounded-lg border border-white/10">
+              <p className="text-lg text-white/70">Keine Stellenangebote für "{selectedJobPosting}" gefunden.</p>
+              <p className="mt-2 text-white/50">
                 Versuchen Sie es mit einem anderen Beruf oder ändern Sie Ihre Suchkriterien.
               </p>
             </div>
@@ -198,5 +279,123 @@ export function JobMatchResults({
         </div>
       )}
     </div>
+  )
+}
+
+// New expanded job card component that shows one card per row
+function ExpandedJobCard({
+  job,
+  currentJob,
+  userSkills,
+  onSelectJob,
+}: {
+  job: JobRecommendation
+  currentJob: Job | null
+  userSkills: Skill[]
+  onSelectJob: () => void
+}) {
+  // Get user's current skills as string array
+  const userSkillNames = userSkills.map((skill) => skill.de)
+
+  // Find the target job data in our JSON
+  const targetJobData = jobsData.find((jobData) => jobData.de === job.name)
+
+  // Get skills for the target job
+  const targetSkills = targetJobData?.skills || []
+
+  // Find matching and missing skills
+  const matchingSkills = targetSkills.filter((skill: string) => userSkillNames.includes(skill))
+  const missingSkills = targetSkills.filter((skill: string) => !userSkillNames.includes(skill))
+
+  // Determine if this is the current job
+  const isCurrentJob = job.name === currentJob?.de
+
+  return (
+    <Card className="border border-white/10 bg-white/5 overflow-hidden group hover:shadow-md transition-all duration-200 hover:bg-white/10">
+      <div className="flex flex-col md:flex-row">
+        {/* Left side - Job info */}
+        <div className="md:w-1/3 p-6 relative">
+          <h3 className="text-xl font-medium text-white mb-2">{job.name}</h3>
+
+          {isCurrentJob ? (
+            <p className="text-brand-400 font-medium flex items-center gap-1 mb-4">
+              <Building2 className="h-4 w-4" />
+              Ihr aktueller Beruf
+            </p>
+          ) : (
+            <div className="mb-4">
+              <span className="bg-brand-500/20 text-brand-400 font-medium px-3 py-1 rounded-full border border-brand-500/30 drop-shadow-[0_0_3px_rgba(249,115,22,0.3)]">
+                {Math.round(job.score * 100)}%
+              </span>
+            </div>
+          )}
+
+          <Button onClick={onSelectJob} className="w-full bg-brand-500 hover:bg-brand-600 group-hover:shadow-sm mt-4">
+            Stellenangebote anzeigen
+            <ArrowUpRight className="h-4 w-4 ml-1" />
+          </Button>
+        </div>
+
+        {/* Right side - Skills comparison */}
+        <div className="md:w-2/3 p-6 border-t md:border-t-0 md:border-l border-white/10 bg-white/5">
+          {isCurrentJob ? (
+            <div className="h-full flex items-center justify-center">
+              <p className="text-white/70 text-center">
+                Entdecken Sie neue Karrieremöglichkeiten basierend auf Ihren aktuellen Fähigkeiten.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* Matching skills section */}
+              <div>
+                <h4 className="text-sm font-medium text-white/80 mb-3 flex items-center">
+                  <CheckCircle className="h-4 w-4 mr-2 text-green-400" />
+                  Ihre passenden Fähigkeiten
+                </h4>
+
+                {matchingSkills.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {matchingSkills.map((skill: string, i: number) => (
+                      <Badge key={i} variant="outline" className="bg-green-500/10 text-green-300 border-green-500/20">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-white/60 text-sm">Keine übereinstimmenden Fähigkeiten gefunden.</p>
+                )}
+              </div>
+
+              {/* Missing skills section */}
+              <div>
+                <h4 className="text-sm font-medium text-white/80 mb-3 flex items-center">
+                  <Plus className="h-4 w-4 mr-2 text-brand-400" />
+                  Benötigte zusätzliche Fähigkeiten
+                </h4>
+
+                {missingSkills.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {missingSkills.map((skill: string, i: number) => (
+                      <Badge key={i} variant="outline" className="bg-brand-500/10 text-brand-300 border-brand-500/20">
+                        {skill}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-white/60 text-sm">Keine zusätzlichen Fähigkeiten erforderlich.</p>
+                )}
+              </div>
+
+              {matchingSkills.length === 0 && missingSkills.length === 0 && (
+                <div className="flex items-center gap-2 text-sm text-white/70">
+                  <AlertCircle className="h-4 w-4 text-brand-400" />
+                  <p>Keine Fähigkeitsinformationen verfügbar.</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
   )
 }

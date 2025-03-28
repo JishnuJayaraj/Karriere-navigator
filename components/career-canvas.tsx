@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { JobSearch } from "@/components/job-search"
 import { CompetencyCloud } from "@/components/competency-cloud"
 import { JobMatchResults } from "@/components/job-match-results"
 import { Button } from "@/components/button"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ChevronDown } from "lucide-react"
 import { getJobRecommendations } from "@/services/api"
+import Image from "next/image"
+import { EmailSignup } from "@/components/email-signup"
 
 export interface Job {
   en: string
@@ -62,6 +64,17 @@ export function CareerCanvas() {
   const [isSearching, setIsSearching] = useState(false)
   const [jobRecommendations, setJobRecommendations] = useState<JobRecommendation[]>([])
   const [selectedJobPosting, setSelectedJobPosting] = useState<string | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+  const [showEmailSignup, setShowEmailSignup] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50)
+    }
+
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   const handleJobSelect = (job: Job | null) => {
     setSelectedJob(job)
@@ -72,6 +85,15 @@ export function CareerCanvas() {
 
     // Reset skills when job changes
     setSelectedSkills([])
+  }
+
+  const scrollToCompetencies = () => {
+    setTimeout(() => {
+      const competenciesSection = document.getElementById("competencies-section")
+      if (competenciesSection) {
+        competenciesSection.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+    }, 100)
   }
 
   const handleSkillChange = (skills: Skill[]) => {
@@ -92,6 +114,20 @@ export function CareerCanvas() {
 
       setJobRecommendations(recommendations)
       setShowResults(true)
+
+      // Show email signup after showing results
+      setTimeout(() => {
+        setShowEmailSignup(true)
+      }, 2000)
+
+      // Scroll to results
+      setTimeout(() => {
+        const resultsElement = document.getElementById("results")
+        if (resultsElement) {
+          resultsElement.scrollIntoView({ behavior: "smooth" })
+        }
+      }, 100)
+
     } catch (error) {
       console.error("Error getting job recommendations:", error)
     } finally {
@@ -103,99 +139,218 @@ export function CareerCanvas() {
     setSelectedJobPosting(jobName)
   }
 
+  const scrollToContent = () => {
+    const contentElement = document.getElementById("content")
+    if (contentElement) {
+      contentElement.scrollIntoView({ behavior: "smooth" })
+    }
+  }
+
   return (
-    <div className="container mx-auto px-4 py-12 max-w-6xl">
-      <header className="text-center mb-12">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 mb-4">
-            KarriereKompass
-          </h1>
-          <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-            Entdecken Sie Ihren idealen Karriereweg basierend auf Ihren Fähigkeiten und Erfahrungen
-          </p>
-        </motion.div>
-      </header>
+    <div className="relative">
+      {/* Hero Section */}
+      <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center z-10 max-w-4xl mx-auto"
+        >
+          <div className="flex justify-center items-center mb-6">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{
+                duration: 0.8,
+                type: "spring",
+                stiffness: 100,
+              }}
+            >
+              <Image
+                src="/images/brand-icon.png"
+                alt="Greple Logo"
+                width={160}
+                height={160}
+                className="drop-shadow-[0_0_15px_rgba(249,115,22,0.5)]"
+              />
+            </motion.div>
+          </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg rounded-2xl shadow-xl p-6 md:p-8 mb-8"
-      >
-        {/* Row 1: Job Selection */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
-            <span className="bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
-              1
-            </span>
-            Was machen Sie derzeit?
-          </h2>
-          <JobSearch onJobSelect={handleJobSelect} />
-        </div>
-
-        {/* Row 2: Skills Selection */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-800 dark:text-slate-100">
-            <span className="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 w-8 h-8 rounded-full inline-flex items-center justify-center mr-3">
-              2
-            </span>
-            Ihre Fähigkeiten & Kompetenzen
-          </h2>
-          <CompetencyCloud selectedJob={selectedJob} onSkillChange={handleSkillChange} />
-        </div>
-
-        <div className="mt-8 text-center">
-          <Button
-            onClick={handleSearch}
-            disabled={!selectedJob || selectedSkills.length === 0 || isSearching}
-            size="lg"
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-6 h-auto text-lg group"
-          >
-            {isSearching ? (
-              <span className="flex items-center">
-                <svg
-                  className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Suche nach passenden Jobs...
-              </span>
-            ) : (
-              <span className="flex items-center">
-                Karrieremöglichkeiten finden
-                <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </span>
-            )}
-          </Button>
-        </div>
-      </motion.div>
-
-      <AnimatePresence>
-        {showResults && (
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="text-5xl md:text-7xl font-bold mb-10 pb-2 bg-clip-text text-transparent bg-gradient-to-r from-white to-brand-300"
           >
-            <JobMatchResults
-              currentJob={selectedJob}
-              skills={selectedSkills}
-              recommendations={jobRecommendations}
-              onJobSelect={handleJobPostingSelect}
-              selectedJobPosting={selectedJobPosting}
-            />
+            Karriere Navigator 
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="text-xl md:text-2xl text-brand-100 mb-12 max-w-3xl mx-auto"
+          >
+            Entdecken Sie Ihren idealen Karriereweg mit <span className="font-bold text-brand-400">Mypegasus</span> -
+            <span className="block mt-2">Wir verbinden deine Fähigkeiten mit den besten Jobchancen und helfen dir, deine beruflichen Träume zu verwirklichen.</span>
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.7 }}
+          >
+            <Button
+              onClick={scrollToContent}
+              size="lg"
+              className="bg-brand-500 hover:bg-brand-600 text-white px-8 py-6 h-auto text-lg rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] hover:shadow-[0_0_20px_rgba(249,115,22,0.7)] transition-all duration-300"
+            >
+              Karriereweg entdecken
+            </Button>
           </motion.div>
-        )}
-      </AnimatePresence>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 1.2 }}
+          className="absolute bottom-10 left-1/2 transform -translate-x-1/2 cursor-pointer"
+          onClick={scrollToContent}
+        >
+          <ChevronDown className="w-10 h-10 text-brand-400 animate-bounce" />
+        </motion.div>
+
+        {/* Animated background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.15 }}
+            transition={{ duration: 2 }}
+            className="absolute top-20 right-[10%] w-72 h-72 rounded-full bg-gradient-to-r from-brand-500 to-brand-300 blur-3xl"
+          />
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.1 }}
+            transition={{ duration: 2, delay: 0.5 }}
+            className="absolute bottom-20 left-[10%] w-96 h-96 rounded-full bg-gradient-to-r from-brand-400 to-brand-200 blur-3xl"
+          />
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div id="content" className="container mx-auto px-4 py-20 max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          viewport={{ once: true, margin: "-100px" }}
+          className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-8 md:p-10 mb-16 border border-white/10"
+        >
+          <div className="space-y-12">
+            <div>
+              <h2 className="text-2xl font-semibold mb-6 flex items-center text-white">
+                <span className="bg-brand-500/20 text-brand-400 w-10 h-10 rounded-full inline-flex items-center justify-center mr-3 border border-brand-500/30">
+                  1
+                </span>
+                Was machen Sie derzeit?
+              </h2>
+              <JobSearch onJobSelect={handleJobSelect} onComplete={scrollToCompetencies} />
+            </div>
+
+            <div id="competencies-section">
+              <h2 className="text-2xl font-semibold mb-6 flex items-center text-white">
+                <span className="bg-brand-500/20 text-brand-400 w-10 h-10 rounded-full inline-flex items-center justify-center mr-3 border border-brand-500/30">
+                  2
+                </span>
+                Ihre Fähigkeiten & Kompetenzen
+              </h2>
+              <CompetencyCloud selectedJob={selectedJob} onSkillChange={handleSkillChange} />
+            </div>
+          </div>
+
+          <div className="mt-10 text-center">
+            <Button
+              onClick={handleSearch}
+              disabled={!selectedJob || selectedSkills.length === 0 || isSearching}
+              size="lg"
+              className="bg-brand-500 hover:bg-brand-600 text-white px-10 py-7 h-auto text-lg rounded-full shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:shadow-[0_0_20px_rgba(249,115,22,0.5)] transition-all duration-300 group"
+            >
+              {isSearching ? (
+                <span className="flex items-center">
+                  <svg
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Suche nach passenden Jobs...
+                </span>
+              ) : (
+                <span className="flex items-center">
+                  Karrieremöglichkeiten finden
+                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                </span>
+              )}
+            </Button>
+          </div>
+        </motion.div>
+
+        <AnimatePresence>
+          {showResults && (
+            <motion.div
+              id="results"
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              transition={{ duration: 0.7 }}
+            >
+              <JobMatchResults
+                currentJob={selectedJob}
+                skills={selectedSkills}
+                recommendations={jobRecommendations}
+                onJobSelect={handleJobPostingSelect}
+                selectedJobPosting={selectedJobPosting}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showEmailSignup && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
+              className="mt-16"
+            >
+              <EmailSignup />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Footer */}
+      <footer className="py-10 text-center text-white/60">
+        <div className="flex justify-center items-center mb-4">
+          <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
+          <p className="text-sm">Powered by Mypegasus AI {new Date().getFullYear()}</p>
+        </div>
+      </footer>
     </div>
   )
 }

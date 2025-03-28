@@ -424,9 +424,9 @@ function SkillBadge({
   const getBadgeClasses = () => {
     switch (variant) {
       case "job":
-        return "py-1.5 px-3 text-base cursor-pointer border-indigo-200 dark:border-indigo-800/50 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-900/20 dark:hover:bg-indigo-900/30 dark:text-indigo-300 transition-colors flex items-center gap-1"
+        return "py-1.5 px-3 text-base cursor-pointer border-primary/20 dark:border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary dark:bg-primary/10 dark:hover:bg-primary/20 dark:text-primary/90 transition-colors flex items-center gap-1"
       case "recommended":
-        return "py-1.5 px-3 text-base cursor-pointer border-green-200 dark:border-green-800/50 bg-green-50 hover:bg-green-100 text-green-700 dark:bg-green-900/20 dark:hover:bg-green-900/30 dark:text-green-300 transition-colors flex items-center gap-1"
+        return "py-1.5 px-3 text-base cursor-pointer border-primary/20 dark:border-primary/30 bg-accent hover:bg-accent/80 text-accent-foreground dark:bg-accent/20 dark:hover:bg-accent/30 dark:text-accent-foreground/90 transition-colors flex items-center gap-1"
       default:
         return "py-1.5 px-3 text-base cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1"
     }
@@ -437,7 +437,7 @@ function SkillBadge({
       <Tooltip>
         <TooltipTrigger asChild>
           <Badge variant="outline" className={getBadgeClasses()} onClick={() => onAdd(skill)}>
-            {variant === "recommended" && <Sparkles className="h-3 w-3 mr-1 text-green-500 dark:text-green-400" />}
+            {variant === "recommended" && <Sparkles className="h-3 w-3 mr-1 text-primary dark:text-primary/90" />}
             {skill.de}
             {skill.description && <Info className="h-3 w-3 ml-1 text-slate-400 dark:text-slate-500" />}
           </Badge>

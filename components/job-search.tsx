@@ -67,13 +67,13 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
             }
           }}
           onFocus={handleInputFocus}
-          className={`pl-10 py-6 h-auto text-lg bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl transition-all duration-200 ${
-            selectedJob ? "pr-10 border-green-500 dark:border-green-500" : ""
+          className={`pl-10 py-6 h-auto text-lg bg-white/10 dark:bg-slate-800/20 border-white/20 dark:border-slate-700/50 rounded-xl transition-all duration-200 text-white placeholder:text-white/50 focus:bg-white/20 focus:border-brand-500/50 ${
+            selectedJob ? "pr-10 border-brand-500/70" : ""
           }`}
         />
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/50" />
 
-        {selectedJob && <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-green-500" />}
+        {selectedJob && <CheckCircle2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-brand-500" />}
       </div>
 
       <AnimatePresence>
@@ -83,15 +83,15 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute z-10 mt-1 w-full bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden"
+            className="absolute z-10 mt-1 w-full bg-slate-800/90 backdrop-blur-md rounded-xl shadow-lg border border-white/10 overflow-hidden"
           >
             {isLoading ? (
-              <div className="p-4 text-center text-slate-500 dark:text-slate-400">
-                <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-slate-300 dark:border-slate-600 border-t-slate-500 dark:border-t-slate-400 mr-2"></div>
+              <div className="p-4 text-center text-white/70">
+                <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-brand-400 mr-2"></div>
                 Suche läuft...
               </div>
             ) : suggestions.length > 0 ? (
-              <ul className="max-h-60 overflow-auto py-1">
+              <ul className="max-h-60 overflow-auto py-1 scrollbar-thin">
                 {suggestions.map((job, index) => (
                   <motion.li
                     key={job.de}
@@ -99,14 +99,14 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.2, delay: index * 0.03 }}
                     onClick={() => handleSelectJob(job)}
-                    className="px-4 py-3 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer text-slate-700 dark:text-slate-200 transition-colors"
+                    className="px-4 py-3 hover:bg-brand-500/20 cursor-pointer text-white/90 transition-colors"
                   >
                     {job.de}
                   </motion.li>
                 ))}
               </ul>
             ) : (
-              <div className="p-4 text-center text-slate-500 dark:text-slate-400">Keine passenden Berufe gefunden</div>
+              <div className="p-4 text-center text-white/70">Keine passenden Berufe gefunden</div>
             )}
           </motion.div>
         )}

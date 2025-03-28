@@ -187,7 +187,7 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
   }
   
   // Function to search for job postings
-  export async function searchJobPostings(jobTitle: string, page = 1, size = 10) {
+  export async function searchJobPostings(jobTitle: string, page = 1, size = 10, filters: any[] = []) {
     try {
       const payload = {
         queries: [
@@ -199,6 +199,7 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
         ],
         size,
         page,
+        filters: filters,
       }
   
       try {
