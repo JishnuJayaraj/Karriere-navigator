@@ -162,7 +162,7 @@ export function JobMatchResults({
   }
 
   return (
-    <div className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-6 md:p-8 border border-white/10">
+    <div className="bg-black/30 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-6 md:p-8 border border-white/10">
       {!selectedJobPosting ? (
         // Job recommendations list view
         <>
@@ -178,8 +178,8 @@ export function JobMatchResults({
               </p>
             </div>
             <div className="flex items-center bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-              <Image src="/images/brand-icon.png" alt="Powered by Greple" width={20} height={20} className="mr-2" />
-              <span className="text-sm text-white/70">Powered by Greple AI</span>
+              <Image src="/images/brand-icon.png" alt="Powered by Mypegasus AI" width={20} height={20} className="mr-2" />
+              <span className="text-sm text-white/70">Powered by Mypegasus AI</span>
             </div>
           </div>
 
@@ -311,7 +311,7 @@ function ExpandedJobCard({
   const isCurrentJob = job.name === currentJob?.de
 
   return (
-    <Card className="border border-white/10 bg-white/5 overflow-hidden group hover:shadow-md transition-all duration-200 hover:bg-white/10">
+    <Card className="border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden group hover:shadow-md transition-all duration-200 hover:bg-white/10">
       <div className="flex flex-col md:flex-row">
         {/* Left side - Job info */}
         <div className="md:w-1/3 p-6 relative">
@@ -337,7 +337,7 @@ function ExpandedJobCard({
         </div>
 
         {/* Right side - Skills comparison */}
-        <div className="md:w-2/3 p-6 border-t md:border-t-0 md:border-l border-white/10 bg-white/5">
+        <div className="md:w-2/3 p-6 border-t md:border-t-0 md:border-l border-white/10 bg-white/5 backdrop-blur-md">
           {isCurrentJob ? (
             <div className="h-full flex items-center justify-center">
               <p className="text-white/70 text-center">
@@ -356,7 +356,7 @@ function ExpandedJobCard({
                 {matchingSkills.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {matchingSkills.map((skill: string, i: number) => (
-                      <Badge key={i} variant="outline" className="bg-green-500/10 text-green-300 border-green-500/20">
+                      <Badge key={i} variant="outline" className="bg-green-500/5 text-green-400/90 border-green-500/20">
                         {skill}
                       </Badge>
                     ))}
@@ -376,7 +376,7 @@ function ExpandedJobCard({
                 {missingSkills.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {missingSkills.map((skill: string, i: number) => (
-                      <Badge key={i} variant="outline" className="bg-brand-500/10 text-brand-300 border-brand-500/20">
+                      <Badge key={i} variant="outline" className="bg-brand-500/5 text-brand-400/90 border-brand-500/20">
                         {skill}
                       </Badge>
                     ))}

@@ -173,7 +173,7 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                   e.preventDefault()
                 }
               }}
-              className="pl-10 py-6 h-auto text-lg bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-xl"
+              className="pl-10 py-6 h-auto text-lg bg-black/30 backdrop-blur-xl border-white/10 text-white rounded-xl"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
 
@@ -184,7 +184,7 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="absolute z-10 mt-1 w-full bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden"
+                  className="absolute z-10 mt-1 w-full bg-black/30 backdrop-blur-xl rounded-xl shadow-lg border border-white/10 overflow-hidden"
                 >
                   {filteredSkills.length > 0 ? (
                     <ul className="max-h-60 overflow-auto py-1">

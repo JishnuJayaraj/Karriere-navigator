@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from "framer-motion"
 import { JobSearch } from "@/components/job-search"
 import { CompetencyCloud } from "@/components/competency-cloud"
 import { JobMatchResults } from "@/components/job-match-results"
+import { ProfileSummary } from "@/components/profile-summary"
 import { Button } from "@/components/button"
-import { ArrowRight, ChevronDown } from "lucide-react"
+import { ArrowRight, ChevronDown, Loader2 } from "lucide-react"
 import { getJobRecommendations } from "@/services/api"
 import Image from "next/image"
 import { EmailSignup } from "@/components/email-signup"
@@ -61,6 +62,7 @@ export function CareerCanvas() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null)
   const [selectedSkills, setSelectedSkills] = useState<Skill[]>([])
   const [showResults, setShowResults] = useState(false)
+  const [showProfileSummary, setShowProfileSummary] = useState(false)
   const [isSearching, setIsSearching] = useState(false)
   const [jobRecommendations, setJobRecommendations] = useState<JobRecommendation[]>([])
   const [selectedJobPosting, setSelectedJobPosting] = useState<string | null>(null)
@@ -80,11 +82,17 @@ export function CareerCanvas() {
     setSelectedJob(job)
     // Reset results view when job changes
     setShowResults(false)
+    setShowProfileSummary(false)
     setJobRecommendations([])
     setSelectedJobPosting(null)
 
     // Reset skills when job changes
     setSelectedSkills([])
+    
+    // If a job is selected, scroll to competencies section
+    if (job) {
+      scrollToCompetencies()
+    }
   }
 
   const scrollToCompetencies = () => {
@@ -98,6 +106,25 @@ export function CareerCanvas() {
 
   const handleSkillChange = (skills: Skill[]) => {
     setSelectedSkills(skills)
+  }
+
+  const showProfileAnalysis = () => {
+    if (!selectedJob || selectedSkills.length === 0) return
+
+    setIsSearching(true)
+    
+    // Show the profile summary
+    setShowProfileSummary(true)
+    
+    // Scroll to profile summary
+    setTimeout(() => {
+      const profileElement = document.getElementById("profile-summary")
+      if (profileElement) {
+        profileElement.scrollIntoView({ behavior: "smooth" })
+      }
+    }, 100)
+    
+    setIsSearching(false)
   }
 
   const handleSearch = async () => {
@@ -270,7 +297,7 @@ export function CareerCanvas() {
 
           <div className="mt-10 text-center">
             <Button
-              onClick={handleSearch}
+              onClick={showProfileAnalysis}
               disabled={!selectedJob || selectedSkills.length === 0 || isSearching}
               size="lg"
               className="bg-brand-500 hover:bg-brand-600 text-white px-10 py-7 h-auto text-lg rounded-full shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:shadow-[0_0_20px_rgba(249,115,22,0.5)] transition-all duration-300 group"
@@ -297,60 +324,76 @@ export function CareerCanvas() {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
-                  Suche nach passenden Jobs...
+                  Analysiere Profil...
                 </span>
               ) : (
                 <span className="flex items-center">
-                  Karrieremöglichkeiten finden
+                  Karriereanalyse starten
                   <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </span>
               )}
             </Button>
           </div>
+
+          <AnimatePresence>
+            {showProfileSummary && (
+              <motion.div
+                id="profile-summary"
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                transition={{ duration: 0.7 }}
+                className="mt-16 mb-24"
+              >
+                <ProfileSummary currentJob={selectedJob} skills={selectedSkills} onContinue={handleSearch} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {showResults && (
+              <motion.div
+                id="results"
+                initial={{ opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 20 }}
+                transition={{ duration: 0.7 }}
+                className="mt-16"
+              >
+                <JobMatchResults
+                  currentJob={selectedJob}
+                  skills={selectedSkills}
+                  recommendations={jobRecommendations}
+                  onJobSelect={handleJobPostingSelect}
+                  selectedJobPosting={selectedJobPosting}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {showEmailSignup && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5 }}
+                className="mt-16"
+              >
+                <EmailSignup />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
-        <AnimatePresence>
-          {showResults && (
-            <motion.div
-              id="results"
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              transition={{ duration: 0.7 }}
-            >
-              <JobMatchResults
-                currentJob={selectedJob}
-                skills={selectedSkills}
-                recommendations={jobRecommendations}
-                onJobSelect={handleJobPostingSelect}
-                selectedJobPosting={selectedJobPosting}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {showEmailSignup && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
-              className="mt-16"
-            >
-              <EmailSignup />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Footer */}
+        <footer className="py-10 text-center text-white/60">
+          <div className="flex justify-center items-center mb-4">
+            <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
+            <p className="text-sm">Powered by Mypegasus AI {new Date().getFullYear()}</p>
+          </div>
+        </footer>
       </div>
-
-      {/* Footer */}
-      <footer className="py-10 text-center text-white/60">
-        <div className="flex justify-center items-center mb-4">
-          <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
-          <p className="text-sm">Powered by Mypegasus AI {new Date().getFullYear()}</p>
-        </div>
-      </footer>
     </div>
   )
 }

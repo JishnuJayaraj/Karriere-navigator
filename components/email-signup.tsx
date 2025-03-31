@@ -48,7 +48,7 @@ export function EmailSignup() {
 
   return (
     <motion.div
-      className="bg-white/10 backdrop-blur-lg rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-8 md:p-10 border border-white/10"
+      className="bg-black/30 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-8 md:p-10 border border-white/10"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
@@ -157,4 +157,3 @@ export function EmailSignup() {
     </motion.div>
   )
 }
-
