@@ -308,3 +308,170 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
   
     return { jobs: mockJobs, hits: mockJobs.length }
   }
+
+  // Function to generate profile summary using Gemini API
+  export async function generateProfileSummaryWithAI(job: string, skills: string[]) {
+    try {
+      // Prepare the prompt for Gemini - Profile summary
+      const summaryPrompt = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `Professional Profile:\nCurrent Job: ${job}\nSkills: ${skills.join(', ')}`
+              }
+            ]
+          }
+        ]
+      };
+
+      // Prepare the prompt for Gemini - Skill gaps
+      const skillGapsPrompt = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `Professional Profile:\nCurrent Job: ${job}\nSkills: ${skills.join(', ')}\n\nIdentify skill gaps and learning opportunities for career advancement.`
+              }
+            ]
+          }
+        ]
+      };
+
+      // Prepare the prompt for Gemini - Industry trends
+      const industryTrendsPrompt = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `Professional Profile:\nCurrent Job: ${job}\nSkills: ${skills.join(', ')}\n\nIdentify industry trends and technological disruptions relevant to this career path.`
+              }
+            ]
+          }
+        ]
+      };
+
+      try {
+        // Make parallel API calls for summary, skill gaps, and industry trends
+        const [summaryResponse, skillGapsResponse, industryTrendsResponse] = await Promise.all([
+          fetch('/api/gemini-profile', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(summaryPrompt)
+          }),
+          fetch('/api/gemini-skill-gaps', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(skillGapsPrompt)
+          }),
+          fetch('/api/gemini-industry-trends', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(industryTrendsPrompt)
+          })
+        ]);
+
+        if (!summaryResponse.ok) {
+          throw new Error(`Summary API responded with status: ${summaryResponse.status}`);
+        }
+
+        if (!skillGapsResponse.ok) {
+          throw new Error(`Skill gaps API responded with status: ${skillGapsResponse.status}`);
+        }
+
+        if (!industryTrendsResponse.ok) {
+          throw new Error(`Industry trends API responded with status: ${industryTrendsResponse.status}`);
+        }
+
+        const summaryData = await summaryResponse.json();
+        const skillGapsData = await skillGapsResponse.json();
+        const industryTrendsData = await industryTrendsResponse.json();
+
+        return {
+          profileSummary: {
+            summary: summaryData.summary || '',
+            searchResults: summaryData.searchResults || []
+          },
+          skillGaps: {
+            skillGaps: skillGapsData.skillGaps || [],
+            searchResults: skillGapsData.searchResults || []
+          },
+          industryTrends: {
+            industryTrends: industryTrendsData.industryTrends || [],
+            searchResults: industryTrendsData.searchResults || []
+          }
+        };
+      } catch (apiError) {
+        console.warn('Gemini API request failed, using fallback data:', apiError);
+        // Return mock data as fallback
+        return generateMockProfileSummary(job, skills);
+      }
+    } catch (error) {
+      console.error('Error in generateProfileSummaryWithAI:', error);
+      // Return fallback data
+      return generateMockProfileSummary(job, skills);
+    }
+  }
+
+  // Generate mock profile summary as fallback
+  export function generateMockProfileSummary(job: string, skills: string[]) {
+    const skillNames = skills.join(", ")
+
+    // Generate summary based on job and skills
+    const summaryText = `Als erfahrene/r ${job} verfügen Sie über ein vielseitiges Kompetenzprofil. Ihre Fähigkeiten in ${skillNames.split(", ").slice(0, 3).join(", ")} und weiteren Bereichen machen Sie zu einem wertvollen Fachexperten. Basierend auf Ihrem Profil sehen wir großes Potenzial für Ihre berufliche Weiterentwicklung in verwandten Berufsfeldern.`
+
+    // Generate strengths and opportunities
+    const strengths = [
+      "Fundierte Fachkenntnisse in Ihrem Berufsfeld",
+      "Vielseitiges Kompetenzprofil",
+      "Erfahrung in relevanten Technologien"
+    ]
+
+    const opportunities = [
+      "Weiterentwicklung in Führungsrollen",
+      "Spezialisierung in Wachstumsbereichen",
+      "Erweiterung digitaler Kompetenzen"
+    ]
+
+    // Generate skill gaps
+    const skillGaps = [
+      "Kenntnisse in agilen Projektmanagement-Methoden",
+      "Erfahrung mit Cloud-Technologien",
+      "Datenanalyse-Kompetenzen",
+      "Kenntnisse in KI und maschinellem Lernen",
+      "Digitale Kommunikationsstrategien"
+    ]
+
+    // Generate industry trends
+    const industryTrends = [
+      "Automatisierung von Routineaufgaben",
+      "Datengetriebene Entscheidungsfindung",
+      "Remote-Arbeit und digitale Kollaboration",
+      "KI-gestützte Prozessoptimierung",
+      "Nachhaltige und umweltbewusste Praktiken"
+    ]
+
+    return {
+      profileSummary: {
+        summary: summaryText,
+        searchResults: []
+      },
+      skillGaps: {
+        skillGaps: skillGaps,
+        searchResults: []
+      },
+      industryTrends: {
+        industryTrends: industryTrends,
+        searchResults: []
+      }
+    }
+  }

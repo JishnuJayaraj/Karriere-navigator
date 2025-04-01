@@ -7,8 +7,8 @@ import { Inter } from "next/font/google"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Karriere Navigator by Mypegasus - Finden Sie Ihren idealen Karriereweg",
-  description: "Entdecken Sie Ihren idealen Karriereweg mit KI-gestützter Beratung von Mypegasus",
+  title: "Karriere Navigator by MYPEGASUS - Finden Sie Ihren idealen Karriereweg",
+  description: "Entdecken Sie Ihren idealen Karriereweg mit KI-gestützter Beratung von MYPEGASUS",
   icons: {
     icon: "public/images/brand-icon.png",
   },

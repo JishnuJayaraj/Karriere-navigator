@@ -179,7 +179,7 @@ export function JobMatchResults({
             </div>
             <div className="flex items-center bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
               <Image src="/images/brand-icon.png" alt="Powered by Mypegasus AI" width={20} height={20} className="mr-2" />
-              <span className="text-sm text-white/70">Powered by Mypegasus AI</span>
+              <span className="text-sm text-white/70">Powered by MYPEGASUS AI</span>
             </div>
           </div>
 

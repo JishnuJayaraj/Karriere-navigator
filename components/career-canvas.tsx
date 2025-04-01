@@ -8,7 +8,7 @@ import { JobMatchResults } from "@/components/job-match-results"
 import { ProfileSummary } from "@/components/profile-summary"
 import { Button } from "@/components/button"
 import { ArrowRight, ChevronDown, Loader2 } from "lucide-react"
-import { getJobRecommendations } from "@/services/api"
+import { getJobRecommendations, generateProfileSummaryWithAI } from "@/services/api"
 import Image from "next/image"
 import { EmailSignup } from "@/components/email-signup"
 
@@ -69,6 +69,24 @@ export function CareerCanvas() {
   const [scrolled, setScrolled] = useState(false)
   const [showEmailSignup, setShowEmailSignup] = useState(false)
 
+  // State for profile data
+  const [profileSummary, setProfileSummary] = useState<{
+    summary: string;
+    searchResults?: any[];
+  } | null>(null);
+  
+  const [skillGaps, setSkillGaps] = useState<{
+    skillGaps: string[];
+    searchResults?: any[];
+  } | null>(null);
+  
+  const [industryTrends, setIndustryTrends] = useState<{
+    industryTrends: string[];
+    searchResults?: any[];
+  } | null>(null);
+  
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50)
@@ -116,6 +134,9 @@ export function CareerCanvas() {
     // Show the profile summary
     setShowProfileSummary(true)
     
+    // Generate the profile data
+    generateProfile()
+
     // Scroll to profile summary
     setTimeout(() => {
       const profileElement = document.getElementById("profile-summary")
@@ -173,6 +194,87 @@ export function CareerCanvas() {
     }
   }
 
+  // Function to generate profile summary with AI
+  const generateProfile = async () => {
+    if (!selectedJob || selectedSkills.length === 0) return;
+    
+    setIsLoadingProfile(true);
+    try {
+      const result = await generateProfileSummaryWithAI(
+        selectedJob.de,
+        selectedSkills.map(skill => skill.de)
+      );
+      
+      setProfileSummary(result.profileSummary || {
+        summary: '',
+        searchResults: []
+      });
+      
+      setSkillGaps(result.skillGaps || {
+        skillGaps: [],
+        searchResults: []
+      });
+      
+      setIndustryTrends(result.industryTrends || {
+        industryTrends: [],
+        searchResults: []
+      });
+    } catch (error) {
+      console.error("Error generating profile:", error);
+      if (error instanceof Error) {
+        console.error("Error message:", error.message);
+      }
+      // Fallback to mock data
+      generateMockProfileData();
+    } finally {
+      setIsLoadingProfile(false);
+    }
+  };
+  
+  // Mock function to generate profile data as fallback
+  const generateMockProfileData = () => {
+    const skillNames = selectedSkills.map((skill) => skill.de).join(", ");
+
+    // Generate summary based on job and skills
+    const summaryText = `Als erfahrene/r ${selectedJob?.de} verfügen Sie über ein vielseitiges Kompetenzprofil. Ihre Fähigkeiten in ${skillNames.split(", ").slice(0, 3).join(", ")} und weiteren Bereichen machen Sie zu einem wertvollen Fachexperten. Basierend auf Ihrem Profil sehen wir großes Potenzial für Ihre berufliche Weiterentwicklung in verwandten Berufsfeldern.`;
+
+    setProfileSummary({
+      summary: summaryText,
+      searchResults: []
+    });
+
+    // Generate skill gaps
+    setSkillGaps({
+      skillGaps: [
+        "Kenntnisse in agilen Projektmanagement-Methoden",
+        "Erfahrung mit Cloud-Technologien",
+        "Datenanalyse-Kompetenzen",
+        "Kenntnisse in KI und maschinellem Lernen",
+        "Digitale Kommunikationsstrategien"
+      ],
+      searchResults: []
+    });
+
+    // Generate industry trends
+    setIndustryTrends({
+      industryTrends: [
+        "Automatisierung von Routineaufgaben",
+        "Datengetriebene Entscheidungsfindung",
+        "Remote-Arbeit und digitale Kollaboration",
+        "KI-gestützte Prozessoptimierung",
+        "Nachhaltige und umweltbewusste Praktiken"
+      ],
+      searchResults: []
+    });
+  };
+
+  // Generate profile when job and skills are selected
+  useEffect(() => {
+    if (selectedJob && selectedSkills.length > 0 && !profileSummary) {
+      generateProfile();
+    }
+  }, [selectedJob, selectedSkills, profileSummary]);
+
   return (
     <div className="relative">
       {/* Hero Section */}
@@ -218,7 +320,7 @@ export function CareerCanvas() {
             transition={{ duration: 0.5, delay: 0.5 }}
             className="text-xl md:text-2xl text-brand-100 mb-12 max-w-3xl mx-auto"
           >
-            Entdecken Sie Ihren idealen Karriereweg mit <span className="font-bold text-brand-400">Mypegasus</span> -
+            Entdecken Sie Ihren idealen Karriereweg mit <span className="font-bold text-brand-400">MYPEGASUS</span>
             <span className="block mt-2">Wir verbinden deine Fähigkeiten mit den besten Jobchancen und helfen dir, deine beruflichen Träume zu verwirklichen.</span>
           </motion.p>
 
@@ -345,7 +447,16 @@ export function CareerCanvas() {
                 transition={{ duration: 0.7 }}
                 className="mt-16 mb-24"
               >
-                <ProfileSummary currentJob={selectedJob} skills={selectedSkills} onContinue={handleSearch} />
+                <ProfileSummary 
+                  currentJob={selectedJob} 
+                  skills={selectedSkills} 
+                  onContinue={handleSearch} 
+                  profileSummary={profileSummary}
+                  skillGaps={skillGaps}
+                  industryTrends={industryTrends}
+                  isLoading={isLoadingProfile}
+                  onRefresh={generateProfile}
+                />
               </motion.div>
             )}
           </AnimatePresence>
@@ -390,7 +501,7 @@ export function CareerCanvas() {
         <footer className="py-10 text-center text-white/60">
           <div className="flex justify-center items-center mb-4">
             <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
-            <p className="text-sm">Powered by Mypegasus AI {new Date().getFullYear()}</p>
+            <p className="text-sm">Powered by MYPEGASUS AI {new Date().getFullYear()}</p>
           </div>
         </footer>
       </div>
