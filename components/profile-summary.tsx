@@ -175,13 +175,14 @@ export function ProfileSummary({
             </div>
 
             {/* Continue Button */}
-            <div className="pt-4">
+            <div className="pt-4 flex justify-center">
               <Button 
                 onClick={onContinue} 
-                className="w-full justify-between bg-gradient-to-r from-brand-500 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white font-medium"
+                size="lg"
+                className="bg-brand-500 hover:bg-brand-600 text-white px-10 py-6 h-auto text-lg rounded-full shadow-[0_0_15px_rgba(249,115,22,0.3)] hover:shadow-[0_0_20px_rgba(249,115,22,0.5)] transition-all duration-300 group flex items-center gap-3"
               >
                 <span>Weiter zu passenden Jobs</span>
-                <ArrowRight className="h-5 w-5" />
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Button>
             </div>
           </div>
