@@ -330,7 +330,15 @@ function ExpandedJobCard({
             </div>
           )}
 
-          <Button onClick={onSelectJob} className="w-full bg-brand-500 hover:bg-brand-600 group-hover:shadow-sm mt-4">
+          <Button 
+            onClick={(e) => {
+              e.preventDefault();
+              // Show email popover before showing job postings
+              // We'll implement this in CareerCanvas
+              onSelectJob();
+            }} 
+            className="w-full bg-brand-500 hover:bg-brand-600 group-hover:shadow-sm mt-4"
+          >
             Stellenangebote anzeigen
             <ArrowUpRight className="h-4 w-4 ml-1" />
           </Button>

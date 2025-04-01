@@ -10,7 +10,7 @@ import { saveEmail } from "@/app/actions"
 import { Bell, CheckCircle, AlertCircle } from "lucide-react"
 import Image from "next/image"
 
-export function EmailSignup() {
+export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
   const [email, setEmail] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
@@ -34,6 +34,13 @@ export function EmailSignup() {
         setStatus("success")
         setMessage("Vielen Dank! Wir werden Sie über unser neues Coaching-Angebot informieren.")
         setEmail("")
+        
+        // Call onSubmit callback if provided
+        if (onSubmit) {
+          setTimeout(() => {
+            onSubmit()
+          }, 1500) // Give user time to see success message
+        }
       } else {
         setStatus("error")
         setMessage(result.message || "Ein Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.")

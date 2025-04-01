@@ -11,6 +11,7 @@ import { ArrowRight, ChevronDown, Loader2 } from "lucide-react"
 import { getJobRecommendations, generateProfileSummaryWithAI } from "@/services/api"
 import Image from "next/image"
 import { EmailSignup } from "@/components/email-signup"
+import { EmailSignupPopover } from "@/components/email-signup-popover"
 
 export interface Job {
   en: string
@@ -66,8 +67,10 @@ export function CareerCanvas() {
   const [isSearching, setIsSearching] = useState(false)
   const [jobRecommendations, setJobRecommendations] = useState<JobRecommendation[]>([])
   const [selectedJobPosting, setSelectedJobPosting] = useState<string | null>(null)
+  const [selectedJobPostingTemp, setSelectedJobPostingTemp] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [showEmailSignup, setShowEmailSignup] = useState(false)
+  const [showEmailPopover, setShowEmailPopover] = useState(false)
 
   // State for profile data
   const [profileSummary, setProfileSummary] = useState<{
@@ -162,8 +165,8 @@ export function CareerCanvas() {
 
       setJobRecommendations(recommendations)
       setShowResults(true)
-
-      // Show email signup after showing results
+      
+      // Show email signup at the bottom after showing results
       setTimeout(() => {
         setShowEmailSignup(true)
       }, 2000)
@@ -184,7 +187,20 @@ export function CareerCanvas() {
   }
 
   const handleJobPostingSelect = (jobName: string) => {
-    setSelectedJobPosting(jobName)
+    if (jobName) {
+      // Store the selected job name to use after popover is closed
+      setSelectedJobPostingTemp(jobName)
+    } else {
+      // If no job name (user clicked back), just clear the selection
+      setSelectedJobPosting(null)
+    }
+  }
+
+  const loadJobPosting = () => {
+    // Close the popover
+    setShowEmailPopover(false)
+    // Set the actual job posting to show
+    setSelectedJobPosting(selectedJobPostingTemp)
   }
 
   const scrollToContent = () => {
@@ -220,14 +236,14 @@ export function CareerCanvas() {
         searchResults: []
       });
     } catch (error) {
-      console.error("Error generating profile:", error);
-      if (error instanceof Error) {
-        console.error("Error message:", error.message);
-      }
-      // Fallback to mock data
-      generateMockProfileData();
+      console.error("Error generating profile summary:", error);
     } finally {
       setIsLoadingProfile(false);
+      
+      // Show email popover after profile is loaded with a delay
+      setTimeout(() => {
+        setShowEmailPopover(true);
+      }, 2000); // 2 second delay to let user see the profile first
     }
   };
   
@@ -495,6 +511,13 @@ export function CareerCanvas() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Email Signup Popover */}
+          <EmailSignupPopover 
+            isOpen={showEmailPopover} 
+            onClose={() => setShowEmailPopover(false)} 
+            onContinue={loadJobPosting}
+          />
         </motion.div>
 
         {/* Footer */}

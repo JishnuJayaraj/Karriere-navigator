@@ -30,18 +30,13 @@ export async function POST(request: NextRequest) {
       systemInstruction: {
         parts: [
           {
-            text: "Analyze the user's current job and competencies to provide a concise summary of the potential career advancement paths like horizontal and vertical mobility options within emerging job markets in the industry.\n\n# Output Format\n\n Maintain a professional tone and include insights that are supportive and encouraging and respond in a single paragraph.\n\n# Notes\n\n-  Offer supportive, forward-looking, and strategically insightful career guidance in a professional and encouraging tone.\n- Balance the length to be within 300-400 words while maintaining clarity."
+            text: "Analysieren Sie die derzeitige Tätigkeit und die Kompetenzen des Nutzers, um eine prägnante Zusammenfassung der potenziellen Karrierepfade wie horizontale und vertikale Mobilitätsoptionen in aufstrebenden Arbeitsmärkten in der Branche des Nutzers zu erstellen.\n\n# Ausgabeformat\n\n Behalten Sie einen professionellen Ton bei und fassen Sie Erkenntnisse, die unterstützend und ermutigend sind, in einem einzigen Absatz zusammen.\n\n# Anmerkungen\n\n- Bieten Sie unterstützende, zukunftsorientierte und strategisch aufschlussreiche Karriereberatung in einem professionellen und ermutigenden Ton an.\n- Die Länge sollte zwischen 200 und 300 Wörtern liegen, wobei die Klarheit erhalten bleiben sollte."
           }
         ]
       },
       generationConfig: {
         responseMimeType: "text/plain"
-      },
-      tools: [
-        {
-          googleSearch: {}
-        }
-      ]
+      }
     };
     
     // Make a direct REST API call to Gemini
