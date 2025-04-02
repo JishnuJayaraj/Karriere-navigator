@@ -12,6 +12,7 @@ import Image from "next/image"
 
 export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
   const [email, setEmail] = useState("")
+  const [consentGiven, setConsentGiven] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle")
   const [message, setMessage] = useState("")
@@ -22,6 +23,12 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
     if (!email || !email.includes("@")) {
       setStatus("error")
       setMessage("Bitte geben Sie eine gültige E-Mail-Adresse ein.")
+      return
+    }
+
+    if (!consentGiven) {
+      setStatus("error")
+      setMessage("Bitte stimmen Sie den Datenschutzbestimmungen zu.")
       return
     }
 
@@ -135,6 +142,22 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
                   "Jetzt anmelden"
                 )}
               </Button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="consent"
+                checked={consentGiven}
+                onChange={(e) => setConsentGiven(e.target.checked)}
+              />
+              <label htmlFor="consent" className="text-sm text-white/50">
+                Ich stimme den{" "}
+                <a href="/datenschutz" className="text-brand-500 hover:text-brand-600">
+                  Datenschutzbestimmungen
+                </a>{" "}
+                zu.
+              </label>
             </div>
 
             {status !== "idle" && (
