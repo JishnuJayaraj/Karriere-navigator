@@ -10,8 +10,8 @@ import type { Job, Skill, JobRecommendation, JobPosting } from "./career-canvas"
 import { searchJobPostings } from "@/services/api"
 import { JobDetail } from "./job-detail"
 import Image from "next/image"
-import jobsData from "@/data/jobs.json"
 import { JobFilters } from "./job-filters"
+import { getJobSkills } from "@/app/actions";
 
 interface JobMatchResultsProps {
   currentJob: Job | null
@@ -153,7 +153,16 @@ export function JobMatchResults({
     onJobSelect("")
   }
 
-  const handleFilterChange = (newFilters) => {
+  // Define the type for filters based on the state structure
+  type JobFilterState = {
+    employmentTypes: string[];
+    contractTypes: string[];
+    location: string;
+    dateFrom: string;
+    dateTo: string;
+  };
+
+  const handleFilterChange = (newFilters: JobFilterState) => {
     setFilters(newFilters)
   }
 
@@ -213,7 +222,10 @@ export function JobMatchResults({
                     job={job}
                     currentJob={currentJob}
                     userSkills={skills}
-                    onSelectJob={() => onJobSelect(job.name)}
+                    onSelectJob={() => {
+                      console.log('Selected job for postings:', job.name);
+                      onJobSelect(job.name);
+                    }}
                   />
                 </motion.div>
               ))}
@@ -294,14 +306,29 @@ function ExpandedJobCard({
   userSkills: Skill[]
   onSelectJob: () => void
 }) {
+  const [targetSkills, setTargetSkills] = useState<string[]>([]);
+  const [isLoadingSkills, setIsLoadingSkills] = useState(false);
+
   // Get user's current skills as string array
   const userSkillNames = userSkills.map((skill) => skill.de)
 
-  // Find the target job data in our JSON
-  const targetJobData = jobsData.find((jobData) => jobData.de === job.name)
-
-  // Get skills for the target job
-  const targetSkills = targetJobData?.skills || []
+  // Fetch target job skills when job name changes
+  useEffect(() => {
+    const fetchSkills = async () => {
+      if (!job.name) return;
+      setIsLoadingSkills(true);
+      try {
+        const skills = await getJobSkills(job.name);
+        setTargetSkills(skills);
+      } catch (error) {
+        console.error(`Failed to fetch skills for job ${job.name}:`, error);
+        setTargetSkills([]); // Set empty on error
+      } finally {
+        setIsLoadingSkills(false);
+      }
+    };
+    fetchSkills();
+  }, [job.name]);
 
   // Find matching and missing skills
   const matchingSkills = targetSkills.filter((skill: string) => userSkillNames.includes(skill))
@@ -352,6 +379,12 @@ function ExpandedJobCard({
                 Entdecken Sie neue Karrieremöglichkeiten basierend auf Ihren aktuellen Fähigkeiten.
               </p>
             </div>
+          ) : isLoadingSkills ? (
+            // Add loading state for skills
+            <div className="h-full flex items-center justify-center">
+              <div className="inline-block animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-brand-400 mr-2"></div>
+              <p className="text-white/70">Lade Fähigkeiten-Vergleich...</p>
+            </div>
           ) : (
             <div className="space-y-6">
               {/* Matching skills section */}
@@ -394,7 +427,8 @@ function ExpandedJobCard({
                 )}
               </div>
 
-              {matchingSkills.length === 0 && missingSkills.length === 0 && (
+              {/* Show message only if not loading and no skills info found */}
+              {!isLoadingSkills && matchingSkills.length === 0 && missingSkills.length === 0 && (
                 <div className="flex items-center gap-2 text-sm text-white/70">
                   <AlertCircle className="h-4 w-4 text-brand-400" />
                   <p>Keine Fähigkeitsinformationen verfügbar.</p>

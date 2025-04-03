@@ -187,12 +187,16 @@ export function CareerCanvas() {
   }
 
   const handleJobPostingSelect = (jobName: string) => {
+    console.log('Job posting selected:', jobName);
     if (jobName) {
       // Store the selected job name to use after popover is closed
-      setSelectedJobPostingTemp(jobName)
+      setSelectedJobPostingTemp(jobName);
+      
+      // If you want to immediately show the job posting without the email popover
+      setSelectedJobPosting(jobName);
     } else {
       // If no job name (user clicked back), just clear the selection
-      setSelectedJobPosting(null)
+      setSelectedJobPosting(null);
     }
   }
 

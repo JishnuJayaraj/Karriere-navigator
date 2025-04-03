@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Input } from "@/components/input"
 import { Search, CheckCircle2 } from "lucide-react"
 import type { Job } from "./career-canvas"
-import jobsData from "@/data/jobs.json"
+import { searchJobs } from "@/app/actions"
 
 interface JobSearchProps {
   onJobSelect: (job: Job | null) => void
@@ -20,21 +20,30 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setSuggestions([])
-      return
-    }
-
-    setIsLoading(true)
-
-    // Simulate API call with the JSON data
     const timer = setTimeout(() => {
-      const filtered = jobsData.filter((job) => job.de.toLowerCase().includes(query.toLowerCase()))
-      setSuggestions(filtered)
-      setIsLoading(false)
-    }, 300)
+      if (query.trim().length < 2) {
+        setSuggestions([])
+        setIsLoading(false)
+        return
+      }
 
-    return () => clearTimeout(timer)
+      const fetchSuggestions = async () => {
+        setIsLoading(true)
+        try {
+          const results = await searchJobs(query);
+          setSuggestions(results);
+        } catch (error) {
+          console.error("Failed to fetch job suggestions:", error);
+          setSuggestions([]); 
+        } finally {
+          setIsLoading(false)
+        }
+      };
+
+      fetchSuggestions();
+    }, 300); 
+
+    return () => clearTimeout(timer) 
   }, [query])
 
   const handleSelectJob = (job: Job) => {
@@ -114,4 +123,3 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
     </div>
   )
 }
-

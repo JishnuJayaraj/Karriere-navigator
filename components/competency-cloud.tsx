@@ -8,10 +8,9 @@ import { Input } from "@/components/input"
 import { X, Sparkles, Info } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/tooltip"
 import type { Job, Skill } from "./career-canvas"
-import skillsData from "@/data/skills.json"
 import { getSkillRecommendations } from "@/services/api"
+import { getAllSkills, getJobSkills } from "@/app/actions"
 
-// Now modify the CompetencyCloud component
 interface CompetencyCloudProps {
   selectedJob: Job | null
   onSkillChange: (skills: Skill[]) => void
@@ -23,17 +22,30 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   const [isLoading, setIsLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [allSkills, setAllSkills] = useState<Skill[]>([])
+  const [isLoadingAllSkills, setIsLoadingAllSkills] = useState(true)
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
   const [recommendedSkills, setRecommendedSkills] = useState<Skill[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Initialize all skills from the JSON data
+  const fetchSkills = async () => {
+    setIsLoadingAllSkills(true)
+    try {
+      const skills = await getAllSkills()
+      setAllSkills(skills)
+    } catch (error) {
+      console.error("Failed to fetch skills:", error)
+      setAllSkills([])
+    } finally {
+      setIsLoadingAllSkills(false)
+    }
+  }
+
   useEffect(() => {
-    setAllSkills(skillsData)
+    fetchSkills()
   }, [])
 
-  // Load skills when job changes
+  
   useEffect(() => {
     if (!selectedJob) {
       setSuggestedSkills([])
@@ -43,48 +55,52 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
     }
 
     setIsLoading(true)
-
-    // Find skills from the job's skills array
-    const jobSkillNames = selectedJob.skills || []
-
-    // Map skill names to full skill objects
-    const mappedSkills = jobSkillNames.map((skillName) => {
-      const skillObj = skillsData.find((s) => s.de === skillName)
-      return skillObj || { en: "", de: skillName, description: null }
-    })
-
-    setTimeout(() => {
-      setSuggestedSkills(mappedSkills)
-      setIsLoading(false)
-    }, 500)
+    
+    // Fetch skills for the selected job using the getJobSkills function
+    const fetchJobSkills = async () => {
+      try {
+        console.log('Fetching skills for job:', selectedJob.de);
+        const jobSkillNames = await getJobSkills(selectedJob.de);
+        console.log('Fetched job skills:', jobSkillNames);
+        
+        const mappedSkills = jobSkillNames.map((skillName) => {
+          const skillObj = allSkills.find((s) => s.de === skillName)
+          return skillObj || { en: "", de: skillName, description: null }
+        })
+        
+        setSuggestedSkills(mappedSkills)
+      } catch (error) {
+        console.error('Error fetching job skills:', error);
+        setSuggestedSkills([])
+      } finally {
+        setIsLoading(false)
+      }
+    };
+    
+    fetchJobSkills()
   }, [selectedJob])
 
-  // Update parent component when selected skills change
   useEffect(() => {
     onSkillChange(selectedSkills)
   }, [selectedSkills, onSkillChange])
 
-  // Function to update skill recommendations based on selected skills
   const updateSkillRecommendations = async () => {
-    if (selectedSkills.length === 0) {
+    if (selectedSkills.length === 0 || isLoadingAllSkills) {
       setRecommendedSkills([])
       return
     }
 
     setIsLoadingRecommendations(true)
     try {
-      // Get skill recommendations from API
       const skillNames = selectedSkills.map((skill) => skill.de)
       const recommendations = await getSkillRecommendations(skillNames)
 
-      // Map recommendation names to full skill objects
       const mappedRecommendations = recommendations
-        .map((rec) => {
+        .map((rec: { name: string }) => {
           const skillObj = allSkills.find((s) => s.de === rec.name)
           return skillObj || { en: "", de: rec.name, description: null }
         })
-        // Filter out skills that are already selected
-        .filter((skill) => !selectedSkills.some((s) => s.de === skill.de))
+        .filter((skill: Skill) => !selectedSkills.some((s) => s.de === skill.de))
 
       setRecommendedSkills(mappedRecommendations)
     } catch (error) {
@@ -94,7 +110,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
     }
   }
 
-  // Update recommendations whenever selected skills change
   useEffect(() => {
     updateSkillRecommendations()
   }, [selectedSkills])
@@ -110,7 +125,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
     setSelectedSkills(selectedSkills.filter((s) => s.de !== skillName))
   }
 
-  // Filter skills based on search term
   const getFilteredSkills = () => {
     if (!searchTerm.trim()) {
       return []
@@ -124,7 +138,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
 
   const filteredSkills = getFilteredSkills()
 
-  // Get job-specific skills that haven't been selected yet
   const getJobSpecificSkills = () => {
     return suggestedSkills.filter((skill) => !selectedSkills.some((s) => s.de === skill.de))
   }
@@ -146,7 +159,9 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
 
   return (
     <div className="space-y-4">
-      {selectedJob ? (
+      {isLoadingAllSkills && <p className="text-center text-slate-400">Lade Fähigkeiten...</p>}
+
+      {!isLoadingAllSkills && selectedJob ? (
         <>
           <div className="relative">
             <Input
@@ -164,7 +179,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
               }}
               onFocus={handleInputFocus}
               onBlur={() => {
-                // Delay hiding suggestions to allow for clicks on the suggestions
                 setTimeout(() => setShowSuggestions(false), 200)
               }}
               onKeyDown={(e) => {
@@ -224,7 +238,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
           </div>
 
           <div className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-200 dark:border-slate-700 p-4 min-h-[200px]">
-            {/* Selected Skills Section - with distinct styling */}
             {selectedSkills.length > 0 && (
               <div className="mb-6">
                 <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3">
@@ -281,10 +294,8 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
               </div>
             )}
 
-            {/* Unified Suggestions Section */}
             {!isLoading ? (
               <div>
-                {/* Recommended Skills Section - with improved layout */}
                 <div className="mb-4">
                   <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
                     {searchTerm ? (
@@ -297,7 +308,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                     )}
                   </h3>
 
-                  {/* Loading indicator for recommendations */}
                   {selectedSkills.length > 0 && isLoadingRecommendations && (
                     <div className="flex items-center h-8 text-sm text-slate-500 dark:text-slate-400 mb-3">
                       <div className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-indigo-300 dark:border-indigo-700 border-t-indigo-500 dark:border-t-indigo-500 mr-2"></div>
@@ -307,7 +317,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
 
                   <div className="flex flex-wrap gap-2">
                     <AnimatePresence>
-                      {/* Show search results if searching */}
                       {searchTerm ? (
                         filteredSkills.length > 0 ? (
                           filteredSkills.slice(0, 10).map((skill, index) => (
@@ -327,9 +336,7 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                           </p>
                         )
                       ) : (
-                        // Show combined suggestions when not searching
                         <>
-                          {/* Job-specific skills first */}
                           {jobSpecificSkills.map((skill, index) => (
                             <motion.div
                               key={`job-${skill.de}`}
@@ -347,7 +354,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                   </div>
                 </div>
 
-                {/* Recommended Skills Section - only show when not searching */}
                 {!searchTerm && recommendedSkills.length > 0 && (
                   <div className="mt-6">
                     <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center">
@@ -410,7 +416,6 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   )
 }
 
-// Reusable skill badge component with different variants
 function SkillBadge({
   skill,
   onAdd,
@@ -420,7 +425,6 @@ function SkillBadge({
   onAdd: (skill: Skill) => void
   variant?: "default" | "job" | "recommended"
 }) {
-  // Different styling based on variant
   const getBadgeClasses = () => {
     switch (variant) {
       case "job":
@@ -452,7 +456,6 @@ function SkillBadge({
   )
 }
 
-// Import Search icon
 function Search(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
