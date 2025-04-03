@@ -9,9 +9,10 @@ import { searchJobs } from "@/app/actions"
 
 interface JobSearchProps {
   onJobSelect: (job: Job | null) => void
+  onComplete?: () => void
 }
 
-export function JobSearch({ onJobSelect }: JobSearchProps) {
+export function JobSearch({ onJobSelect, onComplete }: JobSearchProps) {
   const [query, setQuery] = useState("")
   const [suggestions, setSuggestions] = useState<Job[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -31,7 +32,13 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
         setIsLoading(true)
         try {
           const results = await searchJobs(query);
-          setSuggestions(results);
+          // Transform the results to match the Job type
+          const transformedResults = results.map(item => ({
+            de: item.de,
+            en: item.de, // Use German title as English title for now
+            skills: [] // Initialize with empty skills array
+          }));
+          setSuggestions(transformedResults);
         } catch (error) {
           console.error("Failed to fetch job suggestions:", error);
           setSuggestions([]); 
@@ -51,6 +58,9 @@ export function JobSearch({ onJobSelect }: JobSearchProps) {
     setQuery(job.de)
     setShowSuggestions(false)
     onJobSelect(job)
+    if (onComplete) {
+      onComplete()
+    }
   }
 
   const handleInputFocus = () => {
