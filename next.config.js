@@ -3,7 +3,6 @@ const nextConfig = {
   output: 'export',  // Changed from 'standalone' to 'export' for static site generation
   poweredByHeader: false,
   reactStrictMode: true,
-  swcMinify: true,
   images: { unoptimized: true },  // Required for static export
   // Ensure CSS is properly processed
   webpack: (config) => {
