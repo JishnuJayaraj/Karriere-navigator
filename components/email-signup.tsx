@@ -6,6 +6,7 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { Input } from "@/components/input"
 import { Button } from "@/components/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { saveEmail } from "@/app/actions"
 import { Bell, CheckCircle, AlertCircle } from "lucide-react"
 import Image from "next/image"
@@ -144,16 +145,19 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
               </Button>
             </div>
 
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
+            <div className="flex items-center space-x-2">
+              <Checkbox
                 id="consent"
                 checked={consentGiven}
-                onChange={(e) => setConsentGiven(e.target.checked)}
+                onCheckedChange={(checked) => setConsentGiven(checked === true)}
+                className="data-[state=checked]:bg-brand-500 data-[state=checked]:border-brand-500"
               />
-              <label htmlFor="consent" className="text-sm text-white/50">
+              <label 
+                htmlFor="consent" 
+                className="text-sm text-white/50 leading-none flex items-center"
+              >
                 Ich stimme den{" "}
-                <a href="/datenschutz" className="text-brand-500 hover:text-brand-600">
+                <a href="/datenschutz" className="text-brand-500 hover:text-brand-600 ml-1 mr-1">
                   Datenschutzbestimmungen
                 </a>{" "}
                 zu.

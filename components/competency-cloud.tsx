@@ -267,9 +267,11 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveSkill(skill.de)}
-                                  className="h-5 w-5 rounded-full inline-flex items-center justify-center hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                                  className="ml-2 h-5 w-5 rounded-full flex items-center justify-center bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 transition-colors"
+                                  aria-label="Entfernen"
+                                  title="Diese Kompetenz entfernen"
                                 >
-                                  <X className="h-3 w-3" />
+                                  <span className="text-white font-bold text-lg leading-none select-none">×</span>
                                 </button>
                               </Badge>
                             </TooltipTrigger>
