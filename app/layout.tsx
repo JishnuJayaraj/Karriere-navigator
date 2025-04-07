@@ -1,5 +1,6 @@
 import type React from "react"
 import "@/app/globals.css"
+import "@/app/basic-styles.css" // Import basic fallback styles
 import { ThemeProvider } from "@/components/theme-provider"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"

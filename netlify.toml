@@ -1,9 +1,19 @@
 [build]
   command = "npm install --legacy-peer-deps && npm run build"
-  publish = ".next"
+  publish = "out"
 
+# Since we're using static export, we don't need the Next.js plugin
 [build.environment]
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+# Add a processing rule for CSS files
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Content-Type = "text/css"
+
+# Add proper caching for static assets
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
