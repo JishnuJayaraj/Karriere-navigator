@@ -39,7 +39,7 @@ export function EmailSignupPopover({ isOpen, onClose, onContinue }: EmailSignupP
         <div className="fixed inset-0 flex items-end justify-center z-50 pb-[25vh]">
           {/* Backdrop */}
           <motion.div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+            className="absolute inset-0 bg-black/80 backdrop-blur-lg" 
             onClick={handleClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

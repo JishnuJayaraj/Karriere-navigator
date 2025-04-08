@@ -150,7 +150,7 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
                 id="consent"
                 checked={consentGiven}
                 onCheckedChange={(checked) => setConsentGiven(checked === true)}
-                className="data-[state=checked]:bg-brand-500 data-[state=checked]:border-brand-500"
+                className=""
               />
               <label 
                 htmlFor="consent" 
