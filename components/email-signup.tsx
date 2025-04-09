@@ -6,9 +6,9 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+// Removed Checkbox import
 import { saveEmail } from "@/app/actions"
-import { Bell, CheckCircle, AlertCircle } from "lucide-react"
+import { Bell, CheckCircle, AlertCircle, Check } from "lucide-react"
 import Image from "next/image"
 
 export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
@@ -63,7 +63,7 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
 
   return (
     <motion.div
-      className="bg-black/30 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-8 md:p-10 border border-white/10"
+      className="bg-black/50 backdrop-blur-xl rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] p-8 md:p-10 border border-white/10"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
@@ -146,15 +146,25 @@ export function EmailSignup({ onSubmit }: { onSubmit?: () => void } = {}) {
             </div>
 
             <div className="flex items-center space-x-2">
-              <Checkbox
-                id="consent"
-                checked={consentGiven}
-                onCheckedChange={(checked) => setConsentGiven(checked === true)}
-                className=""
-              />
+              {/* Custom checkbox implementation */}
+              <div
+                className="relative size-4 flex items-center justify-center cursor-pointer"
+                onClick={() => setConsentGiven(!consentGiven)}
+              >
+                <div
+                  className={`size-4 rounded-[4px] border transition-all ${
+                    consentGiven 
+                      ? 'bg-brand-500 border-brand-500' 
+                      : 'bg-white/20 border-white/30 hover:bg-white/30'
+                  }`}
+                />
+                {consentGiven && (
+                  <Check className="absolute text-white size-3" />
+                )}
+              </div>
               <label 
-                htmlFor="consent" 
-                className="text-sm text-white/50 leading-none flex items-center"
+                onClick={() => setConsentGiven(!consentGiven)}
+                className="text-sm text-white/50 leading-none flex items-center cursor-pointer"
               >
                 Ich stimme den{" "}
                 <a href="/datenschutz" className="text-brand-500 hover:text-brand-600 ml-1 mr-1">
