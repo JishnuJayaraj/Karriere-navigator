@@ -102,7 +102,7 @@ export function ProfileSummary({
         <div className="flex justify-between items-center">
           <CardTitle className="text-2xl font-bold flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-brand" />
-            MYPEGASUS Profil-Analyse
+            Profil-Analyse
           </CardTitle>
         </div>
       </CardHeader>

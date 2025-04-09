@@ -528,7 +528,7 @@ export function CareerCanvas() {
         <footer className="py-10 text-center text-white/60">
           <div className="flex justify-center items-center mb-4">
             <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
-            <p className="text-sm">Powered by MYPEGASUS AI {new Date().getFullYear()}</p>
+            <p className="text-sm">Powered by MYPEGASUS {new Date().getFullYear()}</p>
           </div>
         </footer>
       </div>

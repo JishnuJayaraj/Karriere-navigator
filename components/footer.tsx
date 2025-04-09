@@ -8,7 +8,7 @@ export function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center">
           <div className="flex items-center mb-6 md:mb-0">
             <Image src="/images/brand-icon.png" alt="Mypegasus Logo" width={32} height={32} className="mr-3" />
-            <span className="text-white font-medium">MYPEGASUS AI</span>
+            <span className="text-white font-medium">MYPEGASUS</span>
           </div>
           
           <div className="flex flex-wrap gap-x-8 gap-y-2 justify-center">
@@ -26,7 +26,7 @@ export function Footer() {
         
         <div className="mt-8 pt-6 border-t border-white/10 text-center">
           <p className="text-white/50 text-sm">
-            © {new Date().getFullYear()} MYPEGASUS AI. Alle Rechte vorbehalten.
+            © {new Date().getFullYear()} MYPEGASUS. Alle Rechte vorbehalten.
           </p>
         </div>
       </div>
