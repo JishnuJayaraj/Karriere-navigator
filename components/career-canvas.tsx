@@ -6,7 +6,7 @@ import { JobSearch } from "@/components/job-search"
 import { CompetencyCloud } from "@/components/competency-cloud"
 import { JobMatchResults } from "@/components/job-match-results"
 import { ProfileSummary } from "@/components/profile-summary"
-import { Button } from "@/components/button"
+import { Button } from "@/components/ui/button"
 import { ArrowRight, ChevronDown, Loader2 } from "lucide-react"
 import { getJobRecommendations, generateProfileSummaryWithAI } from "@/services/api"
 import Image from "next/image"
@@ -338,7 +338,7 @@ export function CareerCanvas() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="text-xl md:text-2xl text-brand-100 mb-12 max-w-3xl mx-auto"
+            className="text-xl md:text-2xl text-white mb-12 max-w-3xl mx-auto"
           >
             Entdecken Sie Ihren idealen Karriereweg mit <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-400 hover:text-brand-300 transition-colors">MYPEGASUS</a>
             <span className="block mt-2">Wir verbinden deine Fähigkeiten mit den besten Jobchancen und helfen dir, deine beruflichen Träume zu verwirklichen.</span>

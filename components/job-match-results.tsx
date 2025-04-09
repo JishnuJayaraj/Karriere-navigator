@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Badge } from "@/components/badge"
-import { Button } from "@/components/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Star, ArrowUpRight, ArrowLeft, CheckCircle, Plus, AlertCircle, Building2, Filter } from "lucide-react"
 import type { Job, Skill, JobRecommendation, JobPosting } from "./career-canvas"
 import { searchJobPostings } from "@/services/api"

@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { CardContent, CardHeader, CardTitle } from "@/components/card"
-import { Badge } from "@/components/badge"
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Sparkles, User, Briefcase, Lightbulb, ArrowRight, Loader2, AlertCircle, TrendingUp, ChevronDown, ChevronUp } from "lucide-react"
-import { Button } from "@/components/button"
+import { Button } from "@/components/ui/button"
 import type { Job, Skill } from "./career-canvas"
 import ReactMarkdown from 'react-markdown'
 

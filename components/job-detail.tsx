@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { Badge } from "@/components/badge"
-import { Button } from "@/components/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Building2, MapPin, Calendar, ExternalLink, CheckCircle, ListChecks, Gift } from "lucide-react"
 import type { JobPosting } from "./career-canvas"
 

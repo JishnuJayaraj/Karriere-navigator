@@ -2,9 +2,9 @@
 
 import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Badge } from "@/components/badge"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/card"
-import { Skeleton } from "@/components/skeleton"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Building2, MapPin, Briefcase, Clock } from "lucide-react"
 
 interface Job {
@@ -199,5 +199,5 @@ export function JobResults() {
 }
 
 // Importing Button here to avoid circular dependency
-import { Button } from "@/components/button"
+import { Button } from "@/components/ui/button"
 
