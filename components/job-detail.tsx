@@ -132,22 +132,22 @@ export function JobDetail({ jobPosting, allPostings, onSelectPosting }: JobDetai
 
           <CardContent>
             <Tabs defaultValue="details" value={activeTab} onValueChange={setActiveTab} className="text-white">
-              <TabsList className="mb-4 bg-white/5 border border-white/10">
+              <TabsList className="mb-4">
                 <TabsTrigger
                   value="details"
-                  className="data-[state=active]:bg-brand-500 data-[state=active]:text-white"
+                  className="text-white/80 data-[state=active]:bg-brand-500 data-[state=active]:text-white hover:bg-white/10"
                 >
                   Details
                 </TabsTrigger>
                 <TabsTrigger
                   value="requirements"
-                  className="data-[state=active]:bg-brand-500 data-[state=active]:text-white"
+                  className="text-white/80 data-[state=active]:bg-brand-500 data-[state=active]:text-white hover:bg-white/10"
                 >
                   Anforderungen
                 </TabsTrigger>
                 <TabsTrigger
                   value="benefits"
-                  className="data-[state=active]:bg-brand-500 data-[state=active]:text-white"
+                  className="text-white/80 data-[state=active]:bg-brand-500 data-[state=active]:text-white hover:bg-white/10"
                 >
                   Vorteile
                 </TabsTrigger>
@@ -226,13 +226,7 @@ export function JobDetail({ jobPosting, allPostings, onSelectPosting }: JobDetai
             </Tabs>
           </CardContent>
 
-          <CardFooter className="flex justify-between border-t border-white/10 pt-6">
-            <Button
-              variant="outline"
-              className="bg-white/5 border-white/20 text-white hover:bg-white/10 hover:text-white"
-            >
-              Speichern
-            </Button>
+          <CardFooter className="flex justify-end border-t border-white/10 pt-6">
             <Button className="bg-brand-500 hover:bg-brand-600" onClick={() => handleExternalLink(jobPosting.link)}>
               Bewerben
               <ExternalLink className="ml-2 h-4 w-4" />
@@ -243,4 +237,3 @@ export function JobDetail({ jobPosting, allPostings, onSelectPosting }: JobDetai
     </div>
   )
 }
-
