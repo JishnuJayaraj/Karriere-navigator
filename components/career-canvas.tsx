@@ -288,12 +288,14 @@ export function CareerCanvas() {
     });
   };
 
-  // Generate profile when job and skills are selected
+  // Generate profile when job and skills are selected - COMMENTED OUT to prevent double popover
+  /*
   useEffect(() => {
     if (selectedJob && selectedSkills.length > 0 && !profileSummary) {
       generateProfile();
     }
   }, [selectedJob, selectedSkills, profileSummary]);
+  */
 
   return (
     <div className="relative">
