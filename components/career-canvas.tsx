@@ -315,13 +315,15 @@ export function CareerCanvas() {
                 stiffness: 100,
               }}
             >
-              <Image
-                src="/images/brand-icon.png"
-                alt="Greple Logo"
-                width={160}
-                height={160}
-                className="drop-shadow-[0_0_15px_rgba(249,115,22,0.5)]"
-              />
+              <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer">
+                <Image
+                  src="/images/brand-icon.png"
+                  alt="Greple Logo"
+                  width={160}
+                  height={160}
+                  className="drop-shadow-[0_0_15px_rgba(249,115,22,0.5)] hover:opacity-90 transition-opacity"
+                />
+              </a>
             </motion.div>
           </div>
 

@@ -199,10 +199,7 @@ interface JobFiltersProps {
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal bg-white/10 border-white/20 text-white",
-                          !fromDate && "text-white/50",
-                        )}
+                        className="w-full justify-start text-left font-normal bg-white/10 border-white/20 text-white"
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {fromDate ? format(fromDate, "dd.MM.yyyy") : "Datum wählen"}
