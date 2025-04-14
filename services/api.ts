@@ -199,7 +199,11 @@ export async function getJobRecommendations(currentJob: string, skills: string[]
         ],
         size,
         page,
-        filters: filters,
+        filters,
+        sort: {
+          field: "period.dateFrom",
+          order: "DESC",
+        },
       }
   
       try {

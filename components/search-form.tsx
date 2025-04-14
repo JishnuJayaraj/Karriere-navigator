@@ -3,13 +3,13 @@
 import type React from "react"
 
 import { useState, useEffect, useRef } from "react"
-import { Button } from "@/components/button"
-import { Input } from "@/components/input"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
-import { Badge } from "@/components/badge"
+import { Badge } from "@/components/ui/badge"
 import { X, Plus, Loader2 } from "lucide-react"
-import { Command, CommandEmpty, CommandItem, CommandList } from "@/components/command"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover"
+import { Command, CommandEmpty, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 // Types for our API responses
 interface JobSuggestion {
