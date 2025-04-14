@@ -2,7 +2,7 @@ import type React from "react"
 import "@/app/globals.css"
 import "@/app/basic-styles.css" // Import basic fallback styles
 import { ThemeProvider } from "@/components/theme-provider"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { Footer } from '@/components/footer'
 import { CookieNotice } from '@/components/cookie-notice'
@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   icons: {
     icon: "public/images/brand-icon.png",
   },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1.0,
 }
 
 export default function RootLayout({

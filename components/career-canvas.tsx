@@ -6,7 +6,7 @@ import { JobSearch } from "@/components/job-search"
 import { CompetencyCloud } from "@/components/competency-cloud"
 import { JobMatchResults } from "@/components/job-match-results"
 import { ProfileSummary } from "@/components/profile-summary"
-import { Button } from "@/components/button"
+import { Button } from "@/components/ui/button"
 import { ArrowRight, ChevronDown, Loader2 } from "lucide-react"
 import { getJobRecommendations, generateProfileSummaryWithAI } from "@/services/api"
 import Image from "next/image"
@@ -288,12 +288,14 @@ export function CareerCanvas() {
     });
   };
 
-  // Generate profile when job and skills are selected
+  // Generate profile when job and skills are selected - COMMENTED OUT to prevent double popover
+  /*
   useEffect(() => {
     if (selectedJob && selectedSkills.length > 0 && !profileSummary) {
       generateProfile();
     }
   }, [selectedJob, selectedSkills, profileSummary]);
+  */
 
   return (
     <div className="relative">
@@ -315,13 +317,15 @@ export function CareerCanvas() {
                 stiffness: 100,
               }}
             >
-              <Image
-                src="/images/brand-icon.png"
-                alt="Greple Logo"
-                width={160}
-                height={160}
-                className="drop-shadow-[0_0_15px_rgba(249,115,22,0.5)]"
-              />
+              <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer">
+                <Image
+                  src="/images/brand-icon.png"
+                  alt="Greple Logo"
+                  width={160}
+                  height={160}
+                  className="drop-shadow-[0_0_15px_rgba(249,115,22,0.5)] hover:opacity-90 transition-opacity"
+                />
+              </a>
             </motion.div>
           </div>
 
@@ -338,7 +342,7 @@ export function CareerCanvas() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="text-xl md:text-2xl text-brand-100 mb-12 max-w-3xl mx-auto"
+            className="text-xl md:text-2xl text-white mb-12 max-w-3xl mx-auto"
           >
             Entdecken Sie Ihren idealen Karriereweg mit <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer" className="font-bold text-brand-400 hover:text-brand-300 transition-colors">MYPEGASUS</a>
             <span className="block mt-2">Wir verbinden deine Fähigkeiten mit den besten Jobchancen und helfen dir, deine beruflichen Träume zu verwirklichen.</span>
@@ -528,7 +532,7 @@ export function CareerCanvas() {
         <footer className="py-10 text-center text-white/60">
           <div className="flex justify-center items-center mb-4">
             <Image src="/images/brand-icon.png" alt="Greple Logo" width={40} height={40} className="mr-2" />
-            <p className="text-sm">Powered by MYPEGASUS AI {new Date().getFullYear()}</p>
+            <p className="text-sm">Powered by MYPEGASUS {new Date().getFullYear()}</p>
           </div>
         </footer>
       </div>

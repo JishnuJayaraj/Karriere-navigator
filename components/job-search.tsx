@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Input } from "@/components/input"
+import { Input } from "@/components/ui/input"
 import { Search, CheckCircle2 } from "lucide-react"
 import type { Job } from "./career-canvas"
 import { searchJobs } from "@/app/actions"
