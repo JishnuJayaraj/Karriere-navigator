@@ -13,9 +13,23 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Karriere Navigator by MYPEGASUS - Finden Sie Ihren idealen Karriereweg",
   description: "Entdecken Sie Ihren idealen Karriereweg mit KI-gestützter Beratung von MYPEGASUS",
-  icons: {
-    icon: "public/images/brand-icon.png",
-  },
+  icons: {},
+  openGraph: {
+    title: "Karriere Navigator by MYPEGASUS", // Optional: Can be same as main title
+    description: "Entdecken Sie Ihren idealen Karriereweg mit KI-gestützter Beratung von MYPEGASUS", // Optional: Can be same as main description
+    url: "https://www.karriere-navigator.greple.ai/", // Replace with your actual website URL
+    siteName: "Karriere Navigator", // Optional: Your site's name
+    images: [
+      {
+        url: '/og-image.png', // Path to your image in the public folder
+        width: 1200,
+        height: 630,
+        alt: 'Karriere Navigator Vorschau', // Descriptive alt text
+      },
+    ],
+    locale: 'de_DE',
+    type: 'website',
+  }
 }
 
 export const viewport: Viewport = {
