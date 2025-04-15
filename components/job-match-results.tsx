@@ -9,6 +9,7 @@ import { Star, ArrowUpRight, ArrowLeft, CheckCircle, Plus, AlertCircle, Building
 import type { Job, Skill, JobRecommendation, JobPosting } from "./career-canvas"
 import { searchJobPostings } from "@/services/api"
 import { JobDetail } from "./job-detail"
+import { JobDetailMobileListSidebar } from "./job-detail-mobile-list"
 import Image from "next/image"
 import { JobFilters } from "./job-filters"
 import { getJobSkills } from "@/app/actions";
@@ -40,6 +41,18 @@ export function JobMatchResults({
     dateFrom: "",
     dateTo: "",
   })
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Check viewport width for mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024) // Adjust breakpoint as needed
+    }
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
+
 
   // Combine current job with recommendations and filter out duplicates
   const allJobs = currentJob
@@ -278,7 +291,11 @@ export function JobMatchResults({
             </div>
           ) : jobPostings.length > 0 ? (
             <div className="space-y-6">
-              <JobDetail jobPosting={selectedJob} allPostings={jobPostings} onSelectPosting={setSelectedJob} />
+              {isMobile ? (
+                <JobDetailMobileListSidebar jobPosting={selectedJob} allPostings={jobPostings} onSelectPosting={setSelectedJob} />
+              ) : (
+                <JobDetail jobPosting={selectedJob} allPostings={jobPostings} onSelectPosting={setSelectedJob} />
+              )}            
             </div>
           ) : (
             <div className="text-center py-12 bg-white/5 rounded-lg border border-white/10">
