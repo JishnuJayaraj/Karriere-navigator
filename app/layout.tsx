@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { Footer } from '@/components/footer'
 import { CookieNotice } from '@/components/cookie-notice'
+import { Analytics } from "@vercel/analytics/react"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -37,6 +38,7 @@ export default function RootLayout({
           </div>
           <CookieNotice />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   )
