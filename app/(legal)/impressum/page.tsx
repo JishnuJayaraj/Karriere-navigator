@@ -23,11 +23,6 @@ export default function Impressum() {
         <h2 className="text-xl font-semibold mb-4 mt-8 text-white">Umsatzsteuernr.</h2>
         <p className="text-white/80 mb-2">78094 / 72269</p>
 
-        <h2 className="text-xl font-semibold mb-4 mt-8 text-white">Verantwortlich für den Inhalt</h2>
-        <p className="text-white/80 mb-2">
-          Dr. Jan Kiehne, Dušan Vesenjak
-        </p>
-
         <h2 className="text-xl font-semibold mb-4 mt-8 text-white">Konzept und Realisierung</h2>
         <p className="text-white/80 mb-2">
           Konzept: Zet B Werbung und Marketing GmbH, Stuttgart<br />
