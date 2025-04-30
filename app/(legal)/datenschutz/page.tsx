@@ -54,7 +54,7 @@ export default function Datenschutz() {
         <h3 className="text-lg font-medium mb-2 text-white">Hinweis zur verantwortlichen Stelle</h3>
         <p className="text-white/80 mb-4">
           Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:<br/><br/>
-          Die MYPEGASUS GmbH, Burkhardt + Weber Straße, 72760 Reutlingen ist als Betreiber der Webseite <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:text-brand-500">https://www.mypegasus.de/</a> die verantwortliche Stelle im Sinne der DSGVO und anderer, landesspezifischer Datenschutzbestimmungen. Ansprechpartner ist Dusan Vesenjak (datenschutz@mypegasus.de).<br/><br/>
+          Die MYPEGASUS GmbH, Burkhardt + Weber Straße, 72760 Reutlingen ist als Betreiber der Webseite <a href="https://www.mypegasus.de/" target="_blank" rel="noopener noreferrer" className="text-brand-400 hover:text-brand-500">https://www.mypegasus.de/</a> die verantwortliche Stelle im Sinne der DSGVO und anderer, landesspezifischer Datenschutzbestimmungen. Ansprechpartner ist Michael Plentinger (datenschutz@mypegasus.de).<br/><br/>
           Telefon: (0)7121 / 34 75 – 0<br />
           E-Mail: info@mypegasus.de<br /><br />
           Verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten (z. B. Namen, E-Mail-Adressen o. Ä.) entscheidet.
