@@ -46,82 +46,106 @@ export async function saveEmail(email: string) {
 
 // --- Add function to fetch all skills ---
 export async function getAllSkills() {
-  try {
-    const { data, error } = await supabase
-      .from('skills')
-      .select('name_en, name_de, description') // Select specific columns
-      .order('name_de', { ascending: true }); // Optional: order by German name
+  const PAGE_SIZE = 1000; // Supabase default limit
+  let allSkillsData = [];
+  let page = 0;
+  let moreDataAvailable = true;
 
-    if (error) {
-      console.error("Supabase error fetching skills:", error);
-      // Re-throw or return an empty array/error indicator
-      throw new Error("Failed to fetch skills from database."); 
+  console.log("Starting to fetch all skills with pagination...");
+
+  try {
+    while (moreDataAvailable) {
+      const from = page * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      // console.log(`Fetching skills page ${page + 1}, range ${from}-${to}`);
+
+      const { data, error, count } = await supabase
+        .from('new_skills_table')
+        .select('en, de, description', { count: 'exact' }) // Request total count on the first query
+        .order('de', { ascending: true })
+        .range(from, to);
+
+      if (error) {
+        console.error(`Supabase error fetching skills (page ${page + 1}):`, error);
+        throw new Error("Failed to fetch skills from database.");
+      }
+
+      if (data) {
+        allSkillsData.push(...data);
+        // console.log(`Fetched ${data.length} skills in this batch. Total fetched so far: ${allSkillsData.length}`);
+      }
+
+      // Check if we've fetched all skills based on the count (if available) or if less than PAGE_SIZE were returned
+      if (count !== null && allSkillsData.length >= count) {
+        moreDataAvailable = false;
+        // console.log(`All ${count} skills fetched.`);
+      } else if (!data || data.length < PAGE_SIZE) {
+        moreDataAvailable = false;
+        // console.log(`No more data to fetch. Last batch size: ${data ? data.length : 0}`);
+      }
+
+      page++;
+      if (page > 20 && process.env.NODE_ENV === 'development') { // Safety break for dev to prevent infinite loops
+        console.warn("getAllSkills: Exiting loop after 20 pages in development to prevent accidental infinite loops.");
+        moreDataAvailable = false;
+      }
     }
 
-    // Map to the expected { en, de, description } structure if needed,
-    // or adjust the component to use { name_en, name_de, description }
-    // Here, we map it back for minimal component changes:
-    const skills = data.map(skill => ({
-      en: skill.name_en,
-      de: skill.name_de,
+    console.log(`Total skills fetched after pagination: ${allSkillsData.length}`);
+
+    const skills = allSkillsData.map(skill => ({
+      en: skill.en,
+      de: skill.de,
       description: skill.description
     }));
 
     return skills;
   } catch (error: any) {
     console.error("Error in getAllSkills function:", error);
-    // Depending on how the component handles errors, you might return [] or re-throw
-    return []; // Return empty array on error for simplicity here
+    return []; // Return empty array on error
   }
 }
 
 // --- Add function to search jobs by German name ---
 export async function searchJobs(query: string) {
   if (!query || query.trim().length < 2) {
-    return []; // Return empty if query is too short
+    return []; 
   }
 
   try {
-    const searchTerm = `%${query.trim().toLowerCase()}%`; // Prepare for ILIKE
+    const searchTerm = `%${query.trim().toLowerCase()}%`; 
     
-    // Log the query we're about to make for debugging
     console.log("Searching jobs with term:", searchTerm);
     
-    // Just get the jobs that match the search term - we'll fetch skills separately
     const { data, error } = await supabase
       .from('jobs')
-      .select('id, title_de') // Only select ID and German title
-      .ilike('title_de', searchTerm) // Search on German title
-      .limit(10); // Limit results for suggestions
+      .select('id, title_de') 
+      .ilike('title_de', searchTerm) 
+      .limit(10); 
 
     if (error) {
-      // Log the full error object for debugging
       console.error("Supabase error searching jobs:", error);
       console.error("Error details:", JSON.stringify(error, null, 2));
-      // Return empty array instead of throwing
       return [];
     }
 
-    // Log success and data count
     console.log(`Found ${data?.length || 0} jobs matching "${query}"`);
     if (data && data.length > 0) {
       console.log("Sample job data structure:", Object.keys(data[0]));
     }
 
-    // Simplified structure with just German names
-    // We don't fetch skills here - they'll be fetched when needed
     const jobs = data.map(job => ({
-      id: job.id, // Include the ID for later skill fetching
-      de: job.title_de, // German title only
-      name: job.title_de // For compatibility with existing components
+      id: job.id, 
+      de: job.title_de, 
+      name: job.title_de 
     }));
 
     return jobs;
   } catch (error: any) {
-    // Log the full error for debugging
     console.error("Error in searchJobs function:", error);
     console.error("Error stack:", error.stack);
-    return []; // Return empty array on error
+    return []; 
   }
 }
 
@@ -132,23 +156,20 @@ export async function getJobSkills(jobNameDe: string): Promise<string[]> {
   }
 
   try {
-    // First, find the job ID from the job name
     const { data: jobData, error: jobError } = await supabase
       .from('jobs')
       .select('id')
-      .eq('title_de', jobNameDe) // Find the job by German title
-      .single(); // Expect only one result
+      .eq('title_de', jobNameDe) 
+      .single(); 
 
     if (jobError) {
       console.error("Supabase error finding job ID:", jobError);
-      return []; // Return empty array if job not found
+      return []; 
     }
 
     const jobId = jobData.id;
     console.log(`Found job ID ${jobId} for job name: ${jobNameDe}`);
     
-    // Now fetch all skills for this job using the junction table
-    // Define a type for the expected response
     type SkillJoinResult = {
       skills: {
         id: number;
@@ -157,45 +178,34 @@ export async function getJobSkills(jobNameDe: string): Promise<string[]> {
     }[];
     
     const { data: skillsData, error: skillsError } = await supabase
-      .from('job_skills') // Use the junction table
+      .from('job_skills') 
       .select(`
         skills (
           id,
           name_de
         )
-      `) // Join with skills table to get skill names
-      .eq('job_id', jobId) as { data: SkillJoinResult | null, error: any }; // Filter by job ID and type assertion
+      `) 
+      .eq('job_id', jobId) as { data: SkillJoinResult | null, error: any }; 
 
     if (skillsError || !skillsData) {
       console.error("Supabase error fetching job skills:", skillsError);
-      return []; // Return empty array on error or if no data
+      return []; 
     }
 
     console.log(`Found ${skillsData.length} skills for job: ${jobNameDe}`);
     
-    // Extract skill names from the nested structure
-    // Log the structure to debug if there's at least one skill
-    if (skillsData.length > 0) {
-      console.log('First skill data item:', skillsData[0]);
-    } else {
-      console.log('No skills found for this job');
-      return []; // Return empty array if no skills found
-    }
-    
-    // Handle different possible data structures
     const skills = skillsData.map(item => {
-      // Check the structure and extract the skill name accordingly
       if (item.skills && typeof item.skills === 'object') {
         return item.skills.name_de;
       } else {
         console.warn('Unexpected skill data structure:', item);
         return '';
       }
-    }).filter(Boolean); // Remove any empty strings
+    }).filter(Boolean); 
     return skills;
 
   } catch (error: any) {
     console.error(`Error in getJobSkills function for ${jobNameDe}:`, error);
-    return []; // Return empty array on error
+    return []; 
   }
 }

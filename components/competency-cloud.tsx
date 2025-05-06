@@ -31,8 +31,16 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
   const fetchSkills = async () => {
     setIsLoadingAllSkills(true)
     try {
+      console.log("Calling getAllSkills action..."); // Log before calling
       const skills = await getAllSkills()
-      setAllSkills(skills)
+      if (!Array.isArray(skills)) {
+        console.error("Data received from getAllSkills is not an array:", skills);
+        console.log("Fetched all skills in component: INVALID DATA", skills); // Log the fetched skills array
+        setAllSkills([]); // Set to empty array if not valid
+      } else {
+        console.log(`Fetched all skills in component (count: ${skills.length}):`, skills);
+        setAllSkills(skills)
+      }
     } catch (error) {
       console.error("Failed to fetch skills:", error)
       setAllSkills([])
@@ -130,10 +138,20 @@ export function CompetencyCloud({ selectedJob, onSkillChange }: CompetencyCloudP
       return []
     }
 
-    return allSkills.filter(
-      (skill) =>
-        skill.de.toLowerCase().includes(searchTerm.toLowerCase()) && !selectedSkills.some((s) => s.de === skill.de),
-    )
+    // console.log(`Filtering with searchTerm: "${searchTerm}"`); // Uncomment for verbose logging
+    return allSkills.filter((skill) => {
+      const skillNameLower = skill.de.toLowerCase();
+      const searchTermLower = searchTerm.toLowerCase();
+      const isIncluded = skillNameLower.includes(searchTermLower);
+      const isSelected = selectedSkills.some((s) => s.de === skill.de);
+
+      // Log specifically when checking for 'personalauswahl'
+      if (skillNameLower.includes('personalauswahl')) {
+        console.log(`Checking skill: ${skill.de}, searchTerm: ${searchTerm}, isIncluded: ${isIncluded}, isSelected: ${isSelected}`);
+      }
+
+      return isIncluded && !isSelected;
+    });
   }
 
   const filteredSkills = getFilteredSkills()
